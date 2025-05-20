@@ -4,29 +4,28 @@ libjpeg-turbo/2.1.2
 libpng/1.6.37
 vorbis/1.3.7
 libcurl/7.82.0
-freetype/2.11.1
+freetype/2.13.2
 bullet3/3.24
 glew/2.2.0
 alembic/1.8.3
 tinyobjloader/1.0.6
-libiconv/1.16
+libiconv/1.17
 glfw/3.3.7
-qt/6.3.0
+qt/6.7.3
 ffmpeg/5.0
 spdlog/1.10.0
 nvcloth/1.1.6
-openal/1.21.1
+openal/1.22.2
 opencl-headers/2022.01.04
 opencl-icd-loader/2022.01.04
-mdl-sdk/2021.01.02@xiahan/stable
 
 [options]
-qt:shared=True
-qt:gui=True
-qt:qtshadertools=True
-qt:qtdeclarative=True
-qt:qtsvg=True
-spdlog:shared=True
+qt/*:shared=True
+qt/*:gui=True
+qt/*:qtshadertools=True
+qt/*:qtdeclarative=True
+qt/*:qtsvg=True
+spdlog/*:shared=True
 
 [imports]
 bin, *.dll -> ../lib/binaries/win86_Release @ excludes=Qt6*.dll
