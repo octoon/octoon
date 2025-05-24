@@ -21,3 +21,7 @@ document/OctoonAPI/*.tmp
 /lib/system/materials
 /lib/system/hdris
 /redist
+
+
+/CMakeUserPresets.json
+/repo/

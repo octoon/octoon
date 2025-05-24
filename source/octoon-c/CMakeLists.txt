@@ -22,9 +22,49 @@ SOURCE_GROUP(${LIB_NAME} FILES ${PLATFORM_LIST})
 
 ADD_LIBRARY(${LIB_NAME} STATIC ${PLATFORM_LIST})
 
-CONAN_TARGET_LINK_LIBRARIES(${LIB_NAME})
+# Find all required packages
+find_package(physx REQUIRED)
+find_package(libjpeg-turbo REQUIRED)
+find_package(PNG REQUIRED)
+find_package(vorbis REQUIRED)
+find_package(CURL REQUIRED)
+find_package(freetype REQUIRED)
+find_package(Bullet REQUIRED)
+find_package(glew REQUIRED)
+find_package(alembic REQUIRED)
+find_package(tinyobjloader REQUIRED)
+find_package(iconv REQUIRED)
+find_package(glfw3 REQUIRED)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui ShaderTools Declarative Svg)
+find_package(ffmpeg REQUIRED)
+find_package(spdlog REQUIRED)
+find_package(openal REQUIRED)
+find_package(OpenCL REQUIRED)
 
-TARGET_LINK_LIBRARIES(${LIB_NAME} general octoon)
+# Link all dependencies
+target_link_libraries(${LIB_NAME} PRIVATE
+    octoon
+    physx::physx
+    libjpeg-turbo::libjpeg-turbo
+    PNG::PNG
+    vorbis::vorbis
+    CURL::libcurl
+    freetype
+    Bullet::Bullet
+    GLEW::GLEW
+    Alembic::Alembic
+    tinyobjloader::tinyobjloader
+    Iconv::Iconv
+    glfw
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Widgets
+    ffmpeg::ffmpeg
+    spdlog::spdlog
+    OpenAL::OpenAL
+    OpenCL::OpenCL
+)
+
 TARGET_INCLUDE_DIRECTORIES(${LIB_NAME} PRIVATE ${OCTOON_PATH_INCLUDE})
 TARGET_COMPILE_DEFINITIONS(${LIB_NAME} PRIVATE OCTOON_STATIC)
 
@@ -40,7 +80,7 @@ ELSEIF(OCTOON_BUILD_PLATFORM_APPLE)
 ENDIF()
 
 IF(OCTOON_BUILD_PLATFORM_EMSCRIPTEN)
-    TARGET_LINK_LIBRARIES(${LIB_NAME} general X11)
+    target_link_libraries(${LIB_NAME} PRIVATE X11)
     TARGET_INCLUDE_DIRECTORIES(${LIB_NAME} PRIVATE ${OCTOON_PATH_DEPENDENCIES}/X11)
 ENDIF()
 

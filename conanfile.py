@@ -7,9 +7,10 @@ class OctoonConan(ConanFile):
     name = "octoon"
     version = "1.0"
     settings = "os", "compiler", "build_type", "arch"
-    generators = "cmake", "cmake_find_package", "cmake_paths"
+    generators = "CMakeToolchain", "CMakeDeps"
 
     def requirements(self):
+        self.requires("zlib/1.3.1")
         self.requires("physx/4.1.1")
         self.requires("libjpeg-turbo/2.1.2")
         self.requires("libpng/1.6.37")
@@ -30,6 +31,7 @@ class OctoonConan(ConanFile):
         self.requires("opencl-headers/2022.01.04")
         self.requires("opencl-icd-loader/2022.01.04")
         self.requires("libalsa/1.2.10", override=True)
+        self.requires("mdl/2024.1.1")
 
     def configure(self):
         self.options["qt/*"].shared = True
@@ -38,6 +40,8 @@ class OctoonConan(ConanFile):
         self.options["qt/*"].qtdeclarative = True
         self.options["qt/*"].qtsvg = True
         self.options["spdlog/*"].shared = True
+        if self.settings.os == "Windows":
+            self.options["nvcloth/*"].shared = True
 
     def imports(self):
         self.copy(

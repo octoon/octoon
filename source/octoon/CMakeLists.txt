@@ -305,28 +305,92 @@ IF(OCTOON_FEATURE_PHYSICS_ENABLE)
 ENDIF()
 
 IF(OCTOON_BUILD_SHARED_DLL)
-	ADD_LIBRARY(${LIB_NAME} SHARED ${OCTOON_LIST})
+	ADD_LIBRARY(${LIB_NAME} SHARED
+		${GAMEBASE_LIST}
+		${BASE_FEATURES_LIST}
+		${AUDIO_FEATURES_LIST}
+		${VIDEO_FEATURES_LIST}
+		${HELPER_LIST}
+		${INPUT_FEATURES_LIST}
+		${GUI_FEATURES_LIST}
+		${GRAPHICS_FEATURES_LIST}
+		${TIMER_FEATURES_LIST}
+		${IO_FEATURES_LIST}
+		${LOADER_LIST}
+		${IMPORTER_LIST}
+		${EDITOR_LIST}
+		${PHYSICS_FEATURES_LIST}
+		${ANIMATION_FEATURES_LIST}
+	)
 ELSE()
-	ADD_LIBRARY(${LIB_NAME} STATIC ${OCTOON_LIST})
+	ADD_LIBRARY(${LIB_NAME}
+		${GAMEBASE_LIST}
+		${BASE_FEATURES_LIST}
+		${AUDIO_FEATURES_LIST}
+		${VIDEO_FEATURES_LIST}
+		${HELPER_LIST}
+		${INPUT_FEATURES_LIST}
+		${GUI_FEATURES_LIST}
+		${GRAPHICS_FEATURES_LIST}
+		${TIMER_FEATURES_LIST}
+		${IO_FEATURES_LIST}
+		${LOADER_LIST}
+		${IMPORTER_LIST}
+		${EDITOR_LIST}
+		${PHYSICS_FEATURES_LIST}
+		${ANIMATION_FEATURES_LIST}
+	)
 ENDIF()
 
+TARGET_COMPILE_DEFINITIONS(${LIB_NAME} PRIVATE CL_TARGET_OPENCL_VERSION=220)
 IF(OCTOON_BUILD_SHARED_DLL)
 	TARGET_COMPILE_DEFINITIONS(${LIB_NAME} PRIVATE OCTOON_BUILD_DLL_EXPORT)
 ELSE()
 	TARGET_COMPILE_DEFINITIONS(${LIB_NAME} PRIVATE OCTOON_STATIC)
 ENDIF()
 
-FIND_PACKAGE(Threads)
-FIND_PACKAGE(Fbx 2020.3.1)
+# Find all required packages
+find_package(physx REQUIRED)
+find_package(libjpeg-turbo REQUIRED)
+find_package(PNG REQUIRED)
+find_package(vorbis REQUIRED)
+find_package(CURL REQUIRED)
+find_package(freetype REQUIRED)
+find_package(Bullet REQUIRED)
+find_package(glew REQUIRED)
+find_package(alembic REQUIRED)
+find_package(tinyobjloader REQUIRED)
+find_package(iconv REQUIRED)
+find_package(glfw3 REQUIRED)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui ShaderTools Declarative Svg)
+find_package(ffmpeg REQUIRED)
+find_package(spdlog REQUIRED)
+find_package(openal REQUIRED)
+find_package(OpenCL REQUIRED)
 
-if(NOT FBX_FOUND)
-	MESSAGE("Fbx SDK not found, FBX tools libraries and samples will be skipped.")
-endif()
-
-CONAN_TARGET_LINK_LIBRARIES(${LIB_NAME})
-
-TARGET_LINK_LIBRARIES(${LIB_NAME} general fbx::sdk)
-TARGET_LINK_LIBRARIES(${LIB_NAME} general octoon-core)
+# Link all dependencies
+target_link_libraries(${LIB_NAME} PRIVATE
+    octoon-core
+    physx::physx
+    libjpeg-turbo::libjpeg-turbo
+    PNG::PNG
+    vorbis::vorbis
+    CURL::libcurl
+    freetype
+    Bullet::Bullet
+    GLEW::GLEW
+    Alembic::Alembic
+    tinyobjloader::tinyobjloader
+    Iconv::Iconv
+    glfw
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Widgets
+    ffmpeg::ffmpeg
+    spdlog::spdlog
+    OpenAL::OpenAL
+    OpenCL::OpenCL
+)
 
 TARGET_INCLUDE_DIRECTORIES(${LIB_NAME} PRIVATE ${OCTOON_PATH_INCLUDE})
 TARGET_INCLUDE_DIRECTORIES(${LIB_NAME} PRIVATE ${OCTOON_PATH_DEPENDENCIES}/mdl/include)

@@ -98,44 +98,84 @@ ELSE()
 	TARGET_COMPILE_DEFINITIONS(${LIB_NAME} PRIVATE OCTOON_STATIC)
 ENDIF()
 
-TARGET_LINK_LIBRARIES(${LIB_NAME} general zipper)
-TARGET_LINK_LIBRARIES(${LIB_NAME} general RadeonRays)
+target_link_libraries(${LIB_NAME} PRIVATE zipper)
+target_link_libraries(${LIB_NAME} PRIVATE RadeonRays)
 
 TARGET_INCLUDE_DIRECTORIES(${LIB_NAME} PRIVATE ${OCTOON_PATH_INCLUDE})
 TARGET_INCLUDE_DIRECTORIES(${LIB_NAME} PRIVATE ${OCTOON_PATH_DEPENDENCIES}/minimp3)
 
-CONAN_TARGET_LINK_LIBRARIES(${LIB_NAME})
+# Replace CONAN_TARGET_LINK_LIBRARIES with find_package for each dependency
+find_package(physx REQUIRED)
+find_package(libjpeg-turbo REQUIRED)
+find_package(PNG REQUIRED)
+find_package(vorbis REQUIRED)
+find_package(CURL REQUIRED)
+find_package(freetype REQUIRED)
+find_package(Bullet REQUIRED)
+find_package(glew REQUIRED)
+find_package(alembic REQUIRED)
+find_package(tinyobjloader REQUIRED)
+find_package(iconv REQUIRED)
+find_package(glfw3 REQUIRED)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui ShaderTools Declarative Svg)
+find_package(ffmpeg REQUIRED)
+find_package(spdlog REQUIRED)
+find_package(openal REQUIRED)
+find_package(OpenCL REQUIRED)
+
+# Link all the dependencies
+target_link_libraries(${LIB_NAME} PRIVATE
+    physx::physx
+    libjpeg-turbo::libjpeg-turbo
+    PNG::PNG
+    vorbis::vorbis
+    CURL::libcurl
+    freetype
+    Bullet::Bullet
+    GLEW::GLEW
+    Alembic::Alembic
+    tinyobjloader::tinyobjloader
+    Iconv::Iconv
+    glfw
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Widgets
+    ffmpeg::ffmpeg
+    spdlog::spdlog
+    OpenAL::OpenAL
+    OpenCL::OpenCL
+)
 
 IF(OCTOON_BUILD_PLATFORM_ANDROID)
-    TARGET_LINK_LIBRARIES(${LIB_NAME} general m)
+    target_link_libraries(${LIB_NAME} PRIVATE m)
 ENDIF()
 
 IF(OCTOON_BUILD_PLATFORM_APPLE)
     FIND_LIBRARY(OPENGL_FRAMEWORK OpenGL)
-    TARGET_LINK_LIBRARIES(${LIB_NAME} general ${OPENGL_FRAMEWORK})
+    target_link_libraries(${LIB_NAME} PRIVATE ${OPENGL_FRAMEWORK})
 ELSEIF(OCTOON_BUILD_PLATFORM_WINDOWS)
-    TARGET_LINK_LIBRARIES(${LIB_NAME} general glu32)
+    target_link_libraries(${LIB_NAME} PRIVATE glu32)
 ELSEIF(OCTOON_BUILD_PLATFORM_LINUX)
 	FIND_PACKAGE(OpenGL REQUIRED)
-	TARGET_LINK_LIBRARIES(${LIB_NAME} general ${OPENGL_LIBRARIES})
+	target_link_libraries(${LIB_NAME} PRIVATE ${OPENGL_LIBRARIES})
 ELSEIF(OCTOON_BUILD_PLATFORM_EMSCRIPTEN)
-	TARGET_LINK_LIBRARIES(${LIB_NAME} general iGLU)
+	target_link_libraries(${LIB_NAME} PRIVATE iGLU)
 ENDIF()
 
 IF(OCTOON_FEATURE_INPUT_API_GLFW)
-	TARGET_LINK_LIBRARIES(${LIB_NAME} general glfw)
+	target_link_libraries(${LIB_NAME} PRIVATE glfw)
 ELSEIF(OCTOON_FEATURE_INPUT_API_WINDOWS)
-	TARGET_LINK_LIBRARIES(${LIB_NAME} general winmm)
-	TARGET_LINK_LIBRARIES(${LIB_NAME} general imm32)
+	target_link_libraries(${LIB_NAME} PRIVATE winmm)
+	target_link_libraries(${LIB_NAME} PRIVATE imm32)
 ENDIF()
 
 IF(OCTOON_FEATURE_UI_ENABLE)
-	TARGET_LINK_LIBRARIES(${LIB_NAME} general imgui)
+	target_link_libraries(${LIB_NAME} PRIVATE imgui)
 ENDIF()
 
 IF(OCTOON_FEATURE_AUDIO_ENABLE)
 	FIND_PACKAGE(OpenAL REQUIRED)
-	TARGET_LINK_LIBRARIES(${LIB_NAME} general OpenAL::OpenAL)
+	target_link_libraries(${LIB_NAME} PRIVATE OpenAL::OpenAL)
 ENDIF()
 
 IF(OCTOON_FEATURE_PHYSICS_ENABLE)
@@ -146,9 +186,9 @@ IF(OCTOON_FEATURE_PHYSICS_ENABLE)
 	INCLUDE_DIRECTORIES(${PhysX_INCLUDE_DIRS})
 	INCLUDE_DIRECTORIES(${Bullet_INCLUDE_DIRS})
 	INCLUDE_DIRECTORIES(${nvcloth_INCLUDE_DIRS})
-	TARGET_LINK_LIBRARIES(${LIB_NAME} general ${nvcloth_LIBRARIES})
-	TARGET_LINK_LIBRARIES(${LIB_NAME} general ${Bullet_LIBRARIES})
-	TARGET_LINK_LIBRARIES(${LIB_NAME} general ${PhysX_LIBRARIES})
+	target_link_libraries(${LIB_NAME} PRIVATE ${nvcloth_LIBRARIES})
+	target_link_libraries(${LIB_NAME} PRIVATE ${Bullet_LIBRARIES})
+	target_link_libraries(${LIB_NAME} PRIVATE ${PhysX_LIBRARIES})
 ENDIF()
 
 IF(OCTOON_FEATURE_HAL_ENABLE)
@@ -177,29 +217,29 @@ IF(OCTOON_FEATURE_HAL_ENABLE)
 	IF(OCTOON_BUILD_PLATFORM_APPLE)
 		FIND_LIBRARY(COCOA_FRAMEWORK Cocoa)
 		FIND_LIBRARY(OPENGL_FRAMEWORK OpenGL)
-		TARGET_LINK_LIBRARIES(${LIB_NAME} general ${COCOA_FRAMEWORK})
-		TARGET_LINK_LIBRARIES(${LIB_NAME} general ${OPENGL_FRAMEWORK})
+		target_link_libraries(${LIB_NAME} PRIVATE ${COCOA_FRAMEWORK})
+		target_link_libraries(${LIB_NAME} PRIVATE ${OPENGL_FRAMEWORK})
 	ELSEIF(OCTOON_BUILD_PLATFORM_LINUX)
 		FIND_PACKAGE(OpenGL REQUIRED)
-		TARGET_LINK_LIBRARIES(${LIB_NAME} general X11)
-		TARGET_LINK_LIBRARIES(${LIB_NAME} general ${OPENGL_LIBRARIES})
+		target_link_libraries(${LIB_NAME} PRIVATE X11)
+		target_link_libraries(${LIB_NAME} PRIVATE ${OPENGL_LIBRARIES})
 	ELSEIF(OCTOON_BUILD_PLATFORM_ANDROID)
-	    TARGET_LINK_LIBRARIES(${LIB_NAME} general libEGL)
-	    TARGET_LINK_LIBRARIES(${LIB_NAME} general libGLESv2)
+	    target_link_libraries(${LIB_NAME} PRIVATE libEGL)
+	    target_link_libraries(${LIB_NAME} PRIVATE libGLESv2)
 	ELSEIF(OCTOON_BUILD_PLATFORM_EMSCRIPTEN)
-		TARGET_LINK_LIBRARIES(${LIB_NAME} general EGL)
-		TARGET_LINK_LIBRARIES(${LIB_NAME} general GLESv2)
+		target_link_libraries(${LIB_NAME} PRIVATE EGL)
+		target_link_libraries(${LIB_NAME} PRIVATE GLESv2)
 	ENDIF()
 
 	IF(NOT OCTOON_BUILD_PLATFORM_EMSCRIPTEN AND NOT OCTOON_BUILD_PLATFORM_ANDROID)
 		FIND_PACKAGE(GLEW REQUIRED)
-		TARGET_LINK_LIBRARIES(${LIB_NAME} general GLEW::GLEW)
+		target_link_libraries(${LIB_NAME} PRIVATE GLEW::GLEW)
 	ENDIF()
 
 	IF(OCTOON_FEATURE_HAL_USE_HLSL)
 		#TARGET_LINK_LIBRARIES(${LIB_NAME} general hlslcc)
-		TARGET_LINK_LIBRARIES(${LIB_NAME} general libHLSLcc)
-		TARGET_LINK_LIBRARIES(${LIB_NAME} general d3dcompiler)
+		target_link_libraries(${LIB_NAME} PRIVATE libHLSLcc)
+		target_link_libraries(${LIB_NAME} PRIVATE d3dcompiler)
 		TARGET_COPY_TO_OUTPUT_DIR(TARGET ${LIB_NAME} FILES "${OCTOON_PATH_DEPENDENCIES}/DirectX/Dlls/D3DCompiler_47.dll")
 	ENDIF()
 ENDIF()
