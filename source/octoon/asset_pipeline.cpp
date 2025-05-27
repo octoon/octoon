@@ -7,7 +7,7 @@
 #include <octoon/pmx_importer.h>
 #include <octoon/obj_importer.h>
 #include <octoon/ass_importer.h>
-#include <octoon/fbx_importer.h>
+// #include <octoon/fbx_importer.h>
 #include <octoon/audio_importer.h>
 #include <octoon/material_importer.h>
 #include <octoon/prefab_importer.h>
@@ -103,6 +103,7 @@ namespace octoon
 						this->importAsset(path.first, std::filesystem::path(rootPath).append(path.second));
 				}
 			}
+			/*
 			else if (ext == u8".fbx")
 			{
 				auto dependencies = octoon::FBXImporter::getDependencies(diskPath);
@@ -118,6 +119,7 @@ namespace octoon
 				for (auto& path : diskPaths)
 					this->importAsset(path.first, std::filesystem::path(rootPath).append(path.second));
 			}
+			*/
 		}
 		catch (const std::exception& e)
 		{
@@ -151,7 +153,9 @@ namespace octoon
 				metadata["suffix"] = (char*)extension.c_str();
 				metadata["mipmap"] = asset->getMipLevel();
 
-				std::ofstream ifs(absolutePath.u8string() + u8".meta", std::ios_base::binary);
+				auto metaPathU8 = absolutePath.u8string() + u8".meta";
+				std::string metaPath(metaPathU8.begin(), metaPathU8.end());
+				std::ofstream ifs(metaPath, std::ios_base::binary);
 				if (ifs)
 				{
 					auto dump = metadata.dump();
@@ -535,8 +539,8 @@ namespace octoon
 			assetImporter = std::make_shared<OBJImporter>();
 		else if (ext == u8".ogg" || ext == u8".wav" || ext == u8".flac" || ext == u8".mp3")
 			assetImporter = std::make_shared<AudioImporter>();
-		else if (ext == u8".fbx")
-			assetImporter = std::make_shared<FBXImporter>();
+		// else if (ext == u8".fbx")
+		// 	assetImporter = std::make_shared<FBXImporter>();
 		else if (ext == u8".mat")
 			assetImporter = std::make_shared<MaterialImporter>();
 		else if (ext == u8".abc")

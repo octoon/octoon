@@ -1,8 +1,13 @@
 import glob
 import os
 import sys
+import shutil
 
 def main():
+    # 先判断有没有lupdate这个命令
+    if shutil.which('lupdate') is None:
+        print("lupdate not found. Please install Qt Linguist first.")
+        return
     views_files = glob.glob("../views/*.cpp")
     widget_files = glob.glob("../widgets/*.cpp")
     qml_files = glob.glob("../res/qml/*.qml")

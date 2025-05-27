@@ -8,7 +8,7 @@ else
 fi
 
 # Run Conan install for Debug and Release
-conan install .. -g cmake_multi -s arch=x86_64 -s build_type=Debug --build missing
+conan install .. --output-folder=. --build=missing -s arch=x86_64 -s build_type=Debug
 if [ $? -ne 0 ]; then
   cd ..
   echo "Error Compilation"
@@ -16,7 +16,7 @@ if [ $? -ne 0 ]; then
   exit 1
 fi
 
-conan install .. -g cmake_multi -s arch=x86_64 -s build_type=Release --build missing
+conan install .. --output-folder=. --build=missing -s arch=x86_64 -s build_type=Release
 if [ $? -ne 0 ]; then
   cd ..
   echo "Error Compilation"

@@ -3,7 +3,7 @@
 #include <octoon/asset_importer.h>
 #include <octoon/asset_preview.h>
 #include <octoon/mesh_renderer_component.h>
-#include <octoon/mdl_loader.h>
+// #include <octoon/mdl_loader.h>
 #include <fstream>
 #include <filesystem>
 #include <set>
@@ -169,26 +169,26 @@ namespace unreal
 			if (gameObject)
 				return this->importAsset(gameObject, "Packages/Assets/Prefabs", modelPath.parent_path());
 		}
-		else if (ext == u8".mdl")
-		{
-			std::ifstream stream(path);
-			if (stream)
-			{
-				nlohmann::json items;
+		// else if (ext == u8".mdl")
+		// {
+		// 	std::ifstream stream(path);
+		// 	if (stream)
+		// 	{
+		// 		nlohmann::json items;
 
-				octoon::MDLLoader loader;
-				loader.load("resource", stream);
+		// 		octoon::MDLLoader loader;
+		// 		loader.load("resource", stream);
 
-				auto materialPath = std::filesystem::path("Packages/Assets/Materials");
+		// 		auto materialPath = std::filesystem::path("Packages/Assets/Materials");
 
-				for (auto& material : loader.getMaterials())
-					items.push_back(this->importAsset(material, materialPath));
+		// 		for (auto& material : loader.getMaterials())
+		// 			items.push_back(this->importAsset(material, materialPath));
 
-				this->saveAssets();
+		// 		this->saveAssets();
 
-				return items;
-			}
-		}
+		// 		return items;
+		// 	}
+		// }
 
 		return nlohmann::json();
 	}

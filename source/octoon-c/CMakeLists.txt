@@ -24,7 +24,7 @@ ADD_LIBRARY(${LIB_NAME} STATIC ${PLATFORM_LIST})
 
 # Find all required packages
 find_package(physx REQUIRED)
-find_package(libjpeg-turbo REQUIRED)
+find_package(JPEG REQUIRED)
 find_package(PNG REQUIRED)
 find_package(vorbis REQUIRED)
 find_package(CURL REQUIRED)
@@ -45,7 +45,7 @@ find_package(OpenCL REQUIRED)
 target_link_libraries(${LIB_NAME} PRIVATE
     octoon
     physx::physx
-    libjpeg-turbo::libjpeg-turbo
+    JPEG::JPEG
     PNG::PNG
     vorbis::vorbis
     CURL::libcurl

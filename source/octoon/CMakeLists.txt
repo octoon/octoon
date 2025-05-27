@@ -155,8 +155,8 @@ SET(LOADER_LIST
 	${SOURCE_PATH}/pmx.cpp
 	${HEADER_PATH}/PMREM_loader.h
 	${SOURCE_PATH}/PMREM_loader.cpp
-	${HEADER_PATH}/mdl_loader.h
-	${SOURCE_PATH}/mdl_loader.cpp
+	# ${HEADER_PATH}/mdl_loader.h
+	# ${SOURCE_PATH}/mdl_loader.cpp
 )
 SOURCE_GROUP("system\\loader" FILES ${LOADER_LIST})
 
@@ -165,8 +165,8 @@ SET(IMPORTER_LIST
 	${SOURCE_PATH}/audio_importer.cpp
 	${HEADER_PATH}/pmx_importer.h
 	${SOURCE_PATH}/pmx_importer.cpp
-	${HEADER_PATH}/fbx_importer.h
-	${SOURCE_PATH}/fbx_importer.cpp
+	# ${HEADER_PATH}/fbx_importer.h
+	# ${SOURCE_PATH}/fbx_importer.cpp
 	${HEADER_PATH}/vmd_importer.h
 	${SOURCE_PATH}/vmd_importer.cpp
 	${HEADER_PATH}/ass_importer.h
@@ -351,7 +351,7 @@ ENDIF()
 
 # Find all required packages
 find_package(physx REQUIRED)
-find_package(libjpeg-turbo REQUIRED)
+find_package(JPEG REQUIRED)
 find_package(PNG REQUIRED)
 find_package(vorbis REQUIRED)
 find_package(CURL REQUIRED)
@@ -367,12 +367,14 @@ find_package(ffmpeg REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(openal REQUIRED)
 find_package(OpenCL REQUIRED)
+find_package(NVCloth REQUIRED)
+find_package(mdl REQUIRED)
 
 # Link all dependencies
 target_link_libraries(${LIB_NAME} PRIVATE
     octoon-core
     physx::physx
-    libjpeg-turbo::libjpeg-turbo
+    JPEG::JPEG
     PNG::PNG
     vorbis::vorbis
     CURL::libcurl
@@ -390,6 +392,8 @@ target_link_libraries(${LIB_NAME} PRIVATE
     spdlog::spdlog
     OpenAL::OpenAL
     OpenCL::OpenCL
+	nvcloth::nvcloth
+    mdl::mdl
 )
 
 TARGET_INCLUDE_DIRECTORIES(${LIB_NAME} PRIVATE ${OCTOON_PATH_INCLUDE})

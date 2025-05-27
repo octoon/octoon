@@ -106,7 +106,7 @@ TARGET_INCLUDE_DIRECTORIES(${LIB_NAME} PRIVATE ${OCTOON_PATH_DEPENDENCIES}/minim
 
 # Replace CONAN_TARGET_LINK_LIBRARIES with find_package for each dependency
 find_package(physx REQUIRED)
-find_package(libjpeg-turbo REQUIRED)
+find_package(JPEG REQUIRED)
 find_package(PNG REQUIRED)
 find_package(vorbis REQUIRED)
 find_package(CURL REQUIRED)
@@ -126,7 +126,7 @@ find_package(OpenCL REQUIRED)
 # Link all the dependencies
 target_link_libraries(${LIB_NAME} PRIVATE
     physx::physx
-    libjpeg-turbo::libjpeg-turbo
+    JPEG::JPEG
     PNG::PNG
     vorbis::vorbis
     CURL::libcurl

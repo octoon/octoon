@@ -681,6 +681,7 @@ namespace octoon
 		mi::base::Handle<mi::neuraylib::IMdl_execution_context> executionContext;
 		mi::base::Handle<mi::neuraylib::IMdl_distiller_api> distilling;
 		mi::base::Handle<mi::neuraylib::IMdl_configuration> config;
+		mi::base::Handle<mi::neuraylib::ILogging_configuration> logging_config;
 
 		static inline mi::neuraylib::INeuray* load_and_get_ineuray(const char* filename = 0)
 		{
@@ -802,7 +803,8 @@ namespace octoon
 		mi::base::Handle<mi::base::ILogger> logger(new DefaultLogger());
 
 		this->context_->config = this->context_->neuray->get_api_component<mi::neuraylib::IMdl_configuration>();
-		this->context_->config->set_logger(logger.get());
+		this->context_->logging_config = this->context_->neuray->get_api_component<mi::neuraylib::ILogging_configuration>();
+		this->context_->logging_config->set_receiving_logger(logger.get());
 		this->context_->config->add_mdl_system_paths();
 		this->context_->config->add_mdl_user_paths();
 
