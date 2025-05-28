@@ -12,14 +12,18 @@ class OctoonConan(ConanFile):
     generators = "CMakeToolchain", "CMakeDeps"
 
     def requirements(self):
-        self.requires("zlib/1.3.1")
+
+        self.requires("bullet3/3.24")
         self.requires("physx/4.1.1")
+        self.requires("nvcloth/1.1.6")
+        self.requires("box2d/3.1.0")
+    
+        self.requires("zlib/1.3.1")
         self.requires("libjpeg/9e")
         self.requires("libpng/1.6.37")
         self.requires("vorbis/1.3.7")
         self.requires("libcurl/7.82.0")
         self.requires("freetype/2.13.2")
-        self.requires("bullet3/3.24")
         self.requires("glew/2.2.0")
         self.requires("alembic/1.8.3")
         self.requires("tinyobjloader/1.0.6")
@@ -28,7 +32,6 @@ class OctoonConan(ConanFile):
         self.requires("qt/6.7.3")
         self.requires("ffmpeg/6.1")
         self.requires("spdlog/1.10.0")
-        self.requires("nvcloth/1.1.6")
         self.requires("openal/1.22.2")
         self.requires("opencl-headers/2022.01.04")
         self.requires("opencl-icd-loader/2022.01.04")
