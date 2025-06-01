@@ -35,4 +35,46 @@ namespace octoon
     }
 }
 
+#endif#ifndef OCTOON_VULKAN_DEVICE_H_
+#define OCTOON_VULKAN_DEVICE_H_
+
+#include <octoon/hal/vulkan/vk_basic.h>
+
+namespace octoon
+{
+	namespace hal
+	{
+		class VulkanDevice final
+		{
+		public:
+			VulkanDevice() noexcept;
+			~VulkanDevice() noexcept;
+
+			bool setup(const GraphicsDeviceDesc& desc) noexcept;
+			void close() noexcept;
+
+			VkDevice getDevice() const noexcept;
+			VkPhysicalDevice getPhysicalDevice() const noexcept;
+			VkQueue getGraphicsQueue() const noexcept;
+			VkQueue getComputeQueue() const noexcept;
+			VkQueue getTransferQueue() const noexcept;
+
+		private:
+			bool setupPhysicalDevice() noexcept;
+			bool setupLogicalDevice() noexcept;
+
+		private:
+			VulkanDevice(const VulkanDevice&) = delete;
+			VulkanDevice& operator=(const VulkanDevice&) = delete;
+
+		private:
+			VkDevice _device;
+			VkPhysicalDevice _physicalDevice;
+			VkQueue _graphicsQueue;
+			VkQueue _computeQueue;
+			VkQueue _transferQueue;
+		};
+	}
+}
+
 #endif
