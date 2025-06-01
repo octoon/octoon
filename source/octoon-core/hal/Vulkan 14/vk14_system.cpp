@@ -4,7 +4,7 @@ namespace octoon
 {
     namespace hal
     {
-        OctoonImplementSingleton(VulkanSystem)
+        OctoonImplementSingleton(VulkanSystem);
 
         VulkanSystem::VulkanSystem() noexcept
             : instance_(VK_NULL_HANDLE)
