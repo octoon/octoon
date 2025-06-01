@@ -18,10 +18,20 @@ namespace octoon
         }
 
         bool
-        VulkanSystem::open() noexcept
+        VulkanSystem::open(bool enableValidationLayers) noexcept
         {
             if (initialized_)
                 return true;
+
+            enableValidationLayers_ = enableValidationLayers;
+            validationLayers_ = {
+                "VK_LAYER_KHRONOS_validation"
+            };
+
+            requiredExtensions_ = VulkanHelper::getRequiredExtensions(enableValidationLayers_);
+
+            if (enableValidationLayers_ && !checkValidationLayerSupport())
+                return false;
 
             VkApplicationInfo appInfo = {};
             appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
@@ -34,6 +44,18 @@ namespace octoon
             VkInstanceCreateInfo createInfo = {};
             createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
             createInfo.pApplicationInfo = &appInfo;
+            createInfo.enabledExtensionCount = static_cast<uint32_t>(requiredExtensions_.size());
+            createInfo.ppEnabledExtensionNames = requiredExtensions_.data();
+
+            if (enableValidationLayers_)
+            {
+                createInfo.enabledLayerCount = static_cast<uint32_t>(validationLayers_.size());
+                createInfo.ppEnabledLayerNames = validationLayers_.data();
+            }
+            else
+            {
+                createInfo.enabledLayerCount = 0;
+            }
 
             if (vkCreateInstance(&createInfo, nullptr, &instance_) != VK_SUCCESS)
             {
@@ -43,6 +65,47 @@ namespace octoon
 
             initialized_ = true;
             return true;
+        }
+
+        bool
+        VulkanSystem::checkValidationLayerSupport() const noexcept
+        {
+            uint32_t layerCount;
+            vkEnumerateInstanceLayerProperties(&layerCount, nullptr);
+
+            std::vector<VkLayerProperties> availableLayers(layerCount);
+            vkEnumerateInstanceLayerProperties(&layerCount, availableLayers.data());
+
+            for (const char* layerName : validationLayers_)
+            {
+                bool layerFound = false;
+
+                for (const auto& layerProperties : availableLayers)
+                {
+                    if (strcmp(layerName, layerProperties.layerName) == 0)
+                    {
+                        layerFound = true;
+                        break;
+                    }
+                }
+
+                if (!layerFound)
+                    return false;
+            }
+
+            return true;
+        }
+
+        const std::vector<const char*>&
+        VulkanSystem::getValidationLayers() const noexcept
+        {
+            return validationLayers_;
+        }
+
+        const std::vector<const char*>&
+        VulkanSystem::getRequiredExtensions() const noexcept
+        {
+            return requiredExtensions_;
         }
 
         void

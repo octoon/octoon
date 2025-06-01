@@ -35,6 +35,8 @@ namespace octoon
                 VkMemoryPropertyFlags properties) noexcept;
 
             static VkSampleCountFlagBits getMaxUsableSampleCount(VkPhysicalDevice physicalDevice) noexcept;
+            
+            static std::vector<const char*> getRequiredExtensions(bool enableValidationLayers) noexcept;
         };
 
         // 初始化Vulkan扩展
