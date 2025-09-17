@@ -15,8 +15,19 @@ namespace octoon
             VulkanSwapchain() noexcept;
             ~VulkanSwapchain() noexcept;
 
-            bool setup(const GraphicsSwapchainDesc& desc) noexcept override;
-            void close() noexcept override;
+            bool setup(const GraphicsSwapchainDesc& desc) noexcept;
+            void close() noexcept;
+
+            void setSwapInterval(GraphicsSwapInterval interval) noexcept override;
+            GraphicsSwapInterval getSwapInterval() const noexcept override;
+
+            void setWindowResolution(std::uint32_t w, std::uint32_t h) noexcept override;
+            void getWindowResolution(std::uint32_t& w, std::uint32_t& h) const noexcept override;
+
+            const GraphicsSwapchainDesc& getGraphicsSwapchainDesc() const noexcept override;
+
+            void setDevice(const GraphicsDevicePtr& device) noexcept;
+            GraphicsDevicePtr getDevice() const noexcept override;
 
             VkSwapchainKHR getSwapchain() const noexcept;
 
@@ -26,51 +37,10 @@ namespace octoon
 
         private:
             VkSwapchainKHR swapchain_;
+            GraphicsSwapchainDesc desc_;
+            GraphicsDeviceWeakPtr device_;
         };
     }
-}
-
-#endif#ifndef OCTOON_VULKAN_SWAPCHAIN_H_
-#define OCTOON_VULKAN_SWAPCHAIN_H_
-
-#include <octoon/hal/vulkan/vk_basic.h>
-
-namespace octoon
-{
-	namespace hal
-	{
-		class VulkanSwapchain final
-		{
-		public:
-			VulkanSwapchain() noexcept;
-			~VulkanSwapchain() noexcept;
-
-			bool setup(const GraphicsSwapchainDesc& desc, const VulkanDevice& device) noexcept;
-			void close() noexcept;
-
-			VkSwapchainKHR getSwapchain() const noexcept;
-			VkFormat getSwapchainFormat() const noexcept;
-			VkExtent2D getSwapchainExtent() const noexcept;
-
-		private:
-			bool setupSurface() noexcept;
-			bool setupSwapchain() noexcept;
-			bool setupImageViews() noexcept;
-
-		private:
-			VulkanSwapchain(const VulkanSwapchain&) = delete;
-			VulkanSwapchain& operator=(const VulkanSwapchain&) = delete;
-
-		private:
-			VkSwapchainKHR _swapchain;
-			VkSurfaceKHR _surface;
-			VkFormat _format;
-			VkExtent2D _extent;
-			std::vector<VkImage> _images;
-			std::vector<VkImageView> _imageViews;
-			const VulkanDevice* _device;
-		};
-	}
 }
 
 #endif

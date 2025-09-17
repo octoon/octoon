@@ -1,0 +1,1288 @@
+Project Path: OpenGL 20
+
+Source Tree: 
+```
+OpenGL 20
+├── gl20_descriptor_set.h
+├── gl20_device.h
+├── gl20_device_context.h
+├── gl20_device_property.h
+├── gl20_framebuffer.h
+├── gl20_graphics_data.h
+├── gl20_input_layout.h
+├── gl20_pipeline.h
+├── gl20_sampler.h
+├── gl20_shader.h
+├── gl20_state.h
+├── gl20_texture.h
+└── gl20_types.h
+
+```
+
+`OpenGL 20/gl20_descriptor_set.h`:
+
+```h
+#ifndef OCTOON_GL20_DESCRIPTOR_H_
+#define OCTOON_GL20_DESCRIPTOR_H_
+
+#include "gl20_types.h"
+
+namespace octoon
+{
+	namespace hal
+	{
+		class GL20GraphicsUniformSet final : public GraphicsUniformSet
+		{
+			OctoonDeclareSubClass(GL20GraphicsUniformSet, GraphicsUniformSet)
+		public:
+			GL20GraphicsUniformSet() noexcept;
+			virtual ~GL20GraphicsUniformSet() noexcept;
+
+			const std::string& getName() const noexcept override;
+
+			void uniform1b(bool value) noexcept;
+			void uniform1f(float i1) noexcept;
+			void uniform2f(float i1, float i2) noexcept;
+			void uniform3f(float i1, float i2, float i3) noexcept;
+			void uniform4f(float i1, float i2, float i3, float i4) noexcept;
+			void uniform1i(std::int32_t i1) noexcept;
+			void uniform2i(std::int32_t i1, std::int32_t i2) noexcept;
+			void uniform3i(std::int32_t i1, std::int32_t i2, std::int32_t i3) noexcept;
+			void uniform4i(std::int32_t i1, std::int32_t i2, std::int32_t i3, std::int32_t i4) noexcept;
+			void uniform1ui(std::uint32_t i1) noexcept;
+			void uniform2ui(std::uint32_t i1, std::uint32_t i2) noexcept;
+			void uniform3ui(std::uint32_t i1, std::uint32_t i2, std::uint32_t i3) noexcept;
+			void uniform4ui(std::uint32_t i1, std::uint32_t i2, std::uint32_t i3, std::uint32_t i4) noexcept;
+			void uniform2fmat(const float value[]) noexcept;
+			void uniform3fmat(const float value[]) noexcept;
+			void uniform4fmat(const float value[]) noexcept;
+			void uniform1iv(std::size_t num, const std::int32_t* value) noexcept;
+			void uniform2iv(std::size_t num, const std::int32_t* value) noexcept;
+			void uniform3iv(std::size_t num, const std::int32_t* value) noexcept;
+			void uniform4iv(std::size_t num, const std::int32_t* value) noexcept;
+			void uniform1uiv(std::size_t num, const std::uint32_t* value) noexcept;
+			void uniform2uiv(std::size_t num, const std::uint32_t* value) noexcept;
+			void uniform3uiv(std::size_t num, const std::uint32_t* value) noexcept;
+			void uniform4uiv(std::size_t num, const std::uint32_t* value) noexcept;
+			void uniform1fv(std::size_t num, const float* value) noexcept;
+			void uniform2fv(std::size_t num, const float* value) noexcept;
+			void uniform3fv(std::size_t num, const float* value) noexcept;
+			void uniform4fv(std::size_t num, const float* value) noexcept;
+			void uniform2fmatv(std::size_t num, const float* value) noexcept;
+			void uniform3fmatv(std::size_t num, const float* value) noexcept;
+			void uniform4fmatv(std::size_t num, const float* value) noexcept;
+
+			void uniform2i(const math::int2& value) noexcept;
+			void uniform3i(const math::int3& value) noexcept;
+			void uniform4i(const math::int4& value) noexcept;
+			void uniform2ui(const math::uint2& value) noexcept;
+			void uniform3ui(const math::uint3& value) noexcept;
+			void uniform4ui(const math::uint4& value) noexcept;
+			void uniform2f(const math::float2& value) noexcept;
+			void uniform3f(const math::float3& value) noexcept;
+			void uniform4f(const math::float4& value) noexcept;
+			void uniform2fmat(const math::float2x2& value) noexcept;
+			void uniform3fmat(const math::float3x3& value) noexcept;
+			void uniform4fmat(const math::float4x4& value) noexcept;
+			void uniform1iv(const std::vector<math::int1>& value) noexcept;
+			void uniform2iv(const std::vector<math::int2>& value) noexcept;
+			void uniform3iv(const std::vector<math::int3>& value) noexcept;
+			void uniform4iv(const std::vector<math::int4>& value) noexcept;
+			void uniform1uiv(const std::vector<math::uint1>& value) noexcept;
+			void uniform2uiv(const std::vector<math::uint2>& value) noexcept;
+			void uniform3uiv(const std::vector<math::uint3>& value) noexcept;
+			void uniform4uiv(const std::vector<math::uint4>& value) noexcept;
+			void uniform1fv(const std::vector<math::float1>& value) noexcept;
+			void uniform2fv(const std::vector<math::float2>& value) noexcept;
+			void uniform3fv(const std::vector<math::float3>& value) noexcept;
+			void uniform4fv(const std::vector<math::float4>& value) noexcept;
+			void uniform2fmatv(const std::vector<math::float2x2>& value) noexcept;
+			void uniform3fmatv(const std::vector<math::float3x3>& value) noexcept;
+			void uniform4fmatv(const std::vector<math::float4x4>& value) noexcept;
+			void uniformTexture(std::shared_ptr<GraphicsTexture> texture, GraphicsSamplerPtr sampler = nullptr) noexcept;
+			void uniformBuffer(GraphicsDataPtr ubo) noexcept;
+
+			bool getBool() const noexcept;
+			int getInt() const noexcept;
+			const math::int2& getInt2() const noexcept;
+			const math::int3& getInt3() const noexcept;
+			const math::int4& getInt4() const noexcept;
+			math::uint1 getUInt() const noexcept;
+			const math::uint2& getUInt2() const noexcept;
+			const math::uint3& getUInt3() const noexcept;
+			const math::uint4& getUInt4() const noexcept;
+			float getFloat() const noexcept;
+			const math::float2& getFloat2() const noexcept;
+			const math::float3& getFloat3() const noexcept;
+			const math::float4& getFloat4() const noexcept;
+			const math::float2x2& getFloat2x2() const noexcept;
+			const math::float3x3& getFloat3x3() const noexcept;
+			const math::float4x4& getFloat4x4() const noexcept;
+			const std::vector<math::int1>& getIntArray() const noexcept;
+			const std::vector<math::int2>& getInt2Array() const noexcept;
+			const std::vector<math::int3>& getInt3Array() const noexcept;
+			const std::vector<math::int4>& getInt4Array() const noexcept;
+			const std::vector<math::uint1>& getUIntArray() const noexcept;
+			const std::vector<math::uint2>& getUInt2Array() const noexcept;
+			const std::vector<math::uint3>& getUInt3Array() const noexcept;
+			const std::vector<math::uint4>& getUInt4Array() const noexcept;
+			const std::vector<math::float1>& getFloatArray() const noexcept;
+			const std::vector<math::float2>& getFloat2Array() const noexcept;
+			const std::vector<math::float3>& getFloat3Array() const noexcept;
+			const std::vector<math::float4>& getFloat4Array() const noexcept;
+			const std::vector<math::float2x2>& getFloat2x2Array() const noexcept;
+			const std::vector<math::float3x3>& getFloat3x3Array() const noexcept;
+			const std::vector<math::float4x4>& getFloat4x4Array() const noexcept;
+			const std::shared_ptr<GraphicsTexture>& getTexture() const noexcept;
+			const GraphicsSamplerPtr& getTextureSampler() const noexcept;
+			const GraphicsDataPtr& getBuffer() const noexcept;
+
+			void setGraphicsParam(GraphicsParamPtr param) noexcept;
+			const GraphicsParamPtr& getGraphicsParam() const noexcept override;
+
+		private:
+			GL20GraphicsUniformSet(const GL20GraphicsUniformSet&) = delete;
+			GL20GraphicsUniformSet& operator=(const GL20GraphicsUniformSet&) = delete;
+
+		private:
+			GraphicsParamPtr _param;
+			UniformHolder _variant;
+		};
+
+		class GL20DescriptorPool final : public GraphicsDescriptorPool
+		{
+			OctoonDeclareSubClass(GL20DescriptorPool, GraphicsDescriptorPool)
+		public:
+			GL20DescriptorPool() noexcept;
+			~GL20DescriptorPool() noexcept;
+
+			bool setup(const GraphicsDescriptorPoolDesc& desc) noexcept;
+			void close() noexcept;
+
+			const GraphicsDescriptorPoolDesc& getDescriptorPoolDesc() const noexcept override;
+
+		private:
+			friend class GL20Device;
+			void setDevice(GraphicsDevicePtr device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+		private:
+			GL20DescriptorPool(const GL20DescriptorPool&) noexcept = delete;
+			GL20DescriptorPool& operator=(const GL20DescriptorPool&) noexcept = delete;
+
+		private:
+			GraphicsDeviceWeakPtr _device;
+			GraphicsDescriptorPoolDesc _descriptorPoolDesc;
+		};
+
+		class GL20DescriptorSetLayout final : public GraphicsDescriptorSetLayout
+		{
+			OctoonDeclareSubClass(GL20DescriptorSetLayout, GL45GraphicsData)
+		public:
+			GL20DescriptorSetLayout() noexcept;
+			~GL20DescriptorSetLayout() noexcept;
+
+			bool setup(const GraphicsDescriptorSetLayoutDesc& desc) noexcept;
+			void close() noexcept;
+
+			const GraphicsDescriptorSetLayoutDesc& getDescriptorSetLayoutDesc() const noexcept override;
+
+		private:
+			friend class GL20Device;
+			void setDevice(GraphicsDevicePtr device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+		private:
+			GL20DescriptorSetLayout(const GL20DescriptorSetLayout&) noexcept = delete;
+			GL20DescriptorSetLayout& operator=(const GL20DescriptorSetLayout&) noexcept = delete;
+
+		private:
+			GraphicsDeviceWeakPtr _device;
+			GraphicsDescriptorSetLayoutDesc _descriptorSetDesc;
+		};
+
+		class GL20DescriptorSet final : public GraphicsDescriptorSet
+		{
+			OctoonDeclareSubClass(GL20DescriptorSet, GL45GraphicsData)
+		public:
+			GL20DescriptorSet() noexcept;
+			~GL20DescriptorSet() noexcept;
+
+			bool setup(const GraphicsDescriptorSetDesc& desc) noexcept;
+			void close() noexcept;
+
+			void apply(const GL20Program& program) noexcept;
+
+			void copy(std::uint32_t descriptorCopyCount, const GraphicsDescriptorSetPtr descriptorCopies[]) noexcept;
+
+			const GraphicsUniformSets& getUniformSets() const noexcept override;
+			const GraphicsDescriptorSetDesc& getDescriptorSetDesc() const noexcept override;
+
+		private:
+			friend class GL20Device;
+			void setDevice(GraphicsDevicePtr device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+		private:
+			GL20DescriptorSet(const GL20DescriptorSet&) noexcept = delete;
+			GL20DescriptorSet& operator=(const GL20DescriptorSet&) noexcept = delete;
+
+		private:
+			GraphicsUniformSets _activeUniformSets;
+			GraphicsDeviceWeakPtr _device;
+			GraphicsDescriptorSetDesc _descriptorSetDesc;
+		};
+	}
+}
+
+#endif
+```  
+
+`OpenGL 20/gl20_device.h`:
+
+```h
+#ifndef OCTOON_GL20_DEVICE_H_
+#define OCTOON_GL20_DEVICE_H_
+
+#include "ogl_device.h"
+
+namespace octoon
+{
+	namespace hal
+	{
+		class GL20Device final : public OGLDevice
+		{
+			OctoonDeclareSubClass(GL20Device, OGLDevice)
+		public:
+			GL20Device() noexcept;
+			virtual ~GL20Device() noexcept;
+
+			bool setup(const GraphicsDeviceDesc& desc) noexcept;
+			void close() noexcept;
+
+			GraphicsContextPtr createDeviceContext(const GraphicsContextDesc& desc) noexcept override;
+			GraphicsInputLayoutPtr createInputLayout(const GraphicsInputLayoutDesc& desc) noexcept override;
+			GraphicsDataPtr createGraphicsData(const GraphicsDataDesc& desc) noexcept override;
+			std::shared_ptr<GraphicsTexture> createTexture(const GraphicsTextureDesc& desc) noexcept override;
+			GraphicsSamplerPtr createSampler(const GraphicsSamplerDesc& desc) noexcept override;
+			GraphicsFramebufferPtr createFramebuffer(const GraphicsFramebufferDesc& desc) noexcept override;
+			GraphicsFramebufferLayoutPtr createFramebufferLayout(const GraphicsFramebufferLayoutDesc& desc) noexcept override;
+			GraphicsShaderPtr createShader(const GraphicsShaderDesc& desc) noexcept override;
+			GraphicsProgramPtr createProgram(const GraphicsProgramDesc& desc) noexcept override;
+			std::shared_ptr<RenderState> createRenderState(const RenderStateDesc& desc) noexcept override;
+			GraphicsPipelinePtr createRenderPipeline(const GraphicsPipelineDesc& desc) noexcept override;
+			GraphicsDescriptorSetPtr createDescriptorSet(const GraphicsDescriptorSetDesc& desc) noexcept override;
+			GraphicsDescriptorSetLayoutPtr createDescriptorSetLayout(const GraphicsDescriptorSetLayoutDesc& desc) noexcept override;
+			GraphicsDescriptorPoolPtr createDescriptorPool(const GraphicsDescriptorPoolDesc& desc) noexcept override;
+
+			void copyDescriptorSets(GraphicsDescriptorSetPtr& source, std::uint32_t descriptorCopyCount, const GraphicsDescriptorSetPtr descriptorCopies[]) noexcept override;
+
+			const SystemInfo& getSystemInfo() const noexcept override;
+			const GraphicsDeviceDesc& getDeviceDesc() const noexcept override;
+
+		private:
+			GL20Device(const GL20Device&) noexcept = delete;
+			GL20Device& operator=(const GL20Device&) noexcept = delete;
+
+		private:
+			GraphicsDeviceDesc _deviceDesc;
+			GraphicsContextWeaks _deviceContexts;
+			GraphicsDevicePropertyPtr _deviceProperty;
+		};
+	}
+}
+
+#endif
+```  
+
+`OpenGL 20/gl20_device_context.h`:
+
+```h
+#ifndef OCTOON_GL20_DEVICE_CONTEXT_H_
+#define OCTOON_GL20_DEVICE_CONTEXT_H_
+
+#include "gl20_types.h"
+
+namespace octoon
+{
+	namespace hal
+	{
+		class GL20DeviceContext final : public GraphicsContext
+		{
+			OctoonDeclareSubClass(GL20DeviceContext, GraphicsContext)
+		public:
+			GL20DeviceContext() noexcept;
+			~GL20DeviceContext() noexcept;
+
+			bool setup(const GraphicsContextDesc& desc) noexcept;
+			void close() noexcept;
+
+			void renderBegin() noexcept override;
+			void renderEnd() noexcept override;
+
+			void setViewport(std::uint32_t i, const math::float4& viewport) noexcept override;
+			const math::float4& getViewport(std::uint32_t i) const noexcept override;
+
+			void setScissor(std::uint32_t i, const math::uint4& scissor) noexcept override;
+			const math::uint4& getScissor(std::uint32_t i) const noexcept override;
+
+			void setStencilCompareMask(StencilFaceFlags face, std::uint32_t mask) noexcept override;
+			std::uint32_t getStencilCompareMask(StencilFaceFlags face) noexcept override;
+
+			void setStencilReference(StencilFaceFlags face, std::uint32_t reference) noexcept override;
+			std::uint32_t getStencilReference(StencilFaceFlags face) noexcept override;
+
+			void setStencilWriteMask(StencilFaceFlags face, std::uint32_t mask) noexcept override;
+			std::uint32_t getStencilWriteMask(StencilFaceFlags face) noexcept override;
+
+			void setRenderPipeline(const GraphicsPipelinePtr& pipeline) noexcept override;
+			GraphicsPipelinePtr getRenderPipeline() const noexcept override;
+
+			void setDescriptorSet(const GraphicsDescriptorSetPtr& descriptorSet) noexcept override;
+			GraphicsDescriptorSetPtr getDescriptorSet() const noexcept override;
+
+			void setVertexBufferData(std::uint32_t i, const GraphicsDataPtr& data, std::intptr_t offset) noexcept override;
+			GraphicsDataPtr getVertexBufferData(std::uint32_t i) const noexcept override;
+
+			void setIndexBufferData(const GraphicsDataPtr& data, std::intptr_t offset, IndexFormat indexType) noexcept override;
+			GraphicsDataPtr getIndexBufferData() const noexcept override;
+
+			void generateMipmap(const std::shared_ptr<GraphicsTexture>& texture) noexcept override;
+
+			void setFramebuffer(const GraphicsFramebufferPtr& target) noexcept override;
+			void clearFramebuffer(std::uint32_t i, ClearFlags flags, const math::float4& color, float depth, std::int32_t stencil) noexcept override;
+			void discardFramebuffer(const GraphicsFramebufferPtr& src, std::uint32_t i) noexcept override;
+			void blitFramebuffer(const GraphicsFramebufferPtr& src, const math::float4& v1, const GraphicsFramebufferPtr& dest, const math::float4& v2, SamplerFilter filter) noexcept override;
+			void readFramebuffer(std::uint32_t i, const std::shared_ptr<GraphicsTexture>& texture, std::uint32_t miplevel, std::uint32_t x, std::uint32_t y, std::uint32_t width, std::uint32_t height) noexcept override;
+			void readFramebufferToCube(std::uint32_t i, std::uint32_t face, const std::shared_ptr<GraphicsTexture>& texture, std::uint32_t miplevel, std::uint32_t x, std::uint32_t y, std::uint32_t width, std::uint32_t height) noexcept override;
+			GraphicsFramebufferPtr getFramebuffer() const noexcept override;
+
+			void draw(std::uint32_t numVertices, std::uint32_t numInstances, std::uint32_t startVertice, std::uint32_t startInstances) noexcept override;
+			void drawIndexed(std::uint32_t numIndices, std::uint32_t numInstances, std::uint32_t startIndice, std::uint32_t startVertice, std::uint32_t startInstances) noexcept override;
+			void drawIndirect(const GraphicsDataPtr& data, std::size_t offset, std::uint32_t drawCount, std::uint32_t stride) noexcept override;
+			void drawIndexedIndirect(const GraphicsDataPtr& data, std::size_t offset, std::uint32_t drawCount, std::uint32_t stride) noexcept override;
+
+			void present() noexcept override;
+
+			void startDebugControl() noexcept;
+			void stopDebugControl() noexcept;
+
+		private:
+			bool initStateSystem() noexcept;
+
+		private:
+			friend class GL20Device;
+			void setDevice(const GraphicsDevicePtr& device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+		private:
+			GL20DeviceContext(const GL20DeviceContext&) noexcept = delete;
+			GL20DeviceContext& operator=(const GL20DeviceContext&) noexcept = delete;
+
+		private:
+			GLfloat _clearDepth;
+			GLint   _clearStencil;
+			math::float4 _clearColor;
+
+			math::float4 _viewport;
+			math::uint4 _scissor;
+
+			GLenum  _indexType;
+			GLintptr _indexOffset;
+
+			GL20PipelinePtr _pipeline;
+			GL20SwapchainPtr _glcontext;
+			GL20DescriptorSetPtr _descriptorSet;
+			GL20FramebufferPtr _framebuffer;
+			GL20VertexBuffers _vertexBuffers;
+			GL20GraphicsDataPtr _indexBuffer;
+			GL20ProgramPtr _program;
+			GL20GraphicsStatePtr _state;
+			GL20GraphicsStatePtr _stateDefault;
+			RenderStateDesc _stateCaptured;
+
+			bool _needUpdatePipeline;
+			bool _needUpdateDescriptor;
+			bool _needUpdateVertexBuffers;
+
+			GraphicsDeviceWeakPtr _device;
+		};
+	}
+}
+
+#endif
+```  
+
+`OpenGL 20/gl20_device_property.h`:
+
+```h
+#ifndef OCTOON_GL20_DEVICE_PROPERTY_H_
+#define OCTOON_GL20_DEVICE_PROPERTY_H_
+
+#include "ogl_device_property.h"
+
+namespace octoon
+{
+	namespace hal
+	{
+		class GL20DeviceProperty final : public OGLDeviceProperty
+		{
+		public:
+			GL20DeviceProperty() noexcept;
+			~GL20DeviceProperty() noexcept;
+
+		private:
+			bool initDeviceProperties() noexcept;
+
+			bool initTextureSupports() noexcept;
+			bool initTextureDimSupports() noexcept;
+			bool initVertexSupports() noexcept;
+			bool initShaderSupports() noexcept;
+
+		private:
+			GL20DeviceProperty(const GL20DeviceProperty&) = delete;
+			GL20DeviceProperty& operator=(const GL20DeviceProperty&) = delete;
+		};
+	}
+}
+
+#endif
+```  
+
+`OpenGL 20/gl20_framebuffer.h`:
+
+```h
+#ifndef OCTOON_GL20_FRAMEBUFFER_H_
+#define OCTOON_GL20_FRAMEBUFFER_H_
+
+#include "gl20_types.h"
+
+namespace octoon 
+{
+	namespace hal
+	{
+		class GL20FramebufferLayout final : public GraphicsFramebufferLayout
+		{
+			OctoonDeclareSubClass(GL20FramebufferLayout, GraphicsFramebufferLayout)
+		public:
+			GL20FramebufferLayout() noexcept;
+			~GL20FramebufferLayout() noexcept;
+
+			bool setup(const GraphicsFramebufferLayoutDesc& framebufferDesc) noexcept;
+			void close() noexcept;
+
+			const GraphicsFramebufferLayoutDesc& getFramebufferLayoutDesc() const noexcept override;
+
+		private:
+			friend class GL20Device;
+			void setDevice(GraphicsDevicePtr device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+		private:
+			GL20FramebufferLayout(const GL20FramebufferLayout&) noexcept = delete;
+			GL20FramebufferLayout& operator=(const GL20FramebufferLayout&) noexcept = delete;
+
+		private:
+			GraphicsDeviceWeakPtr _device;
+			GraphicsFramebufferLayoutDesc _framebufferLayoutDesc;
+		};
+
+		class GL20Framebuffer final : public GraphicsFramebuffer
+		{
+			OctoonDeclareSubClass(GL20Framebuffer, GraphicsFramebuffer)
+		public:
+			GL20Framebuffer() noexcept;
+			~GL20Framebuffer() noexcept;
+
+			bool setup(const GraphicsFramebufferDesc& framebufferDesc) noexcept;
+			void close() noexcept;
+
+			GLuint getInstanceID() noexcept;
+
+			const std::uint64_t handle() const noexcept override;
+
+			const GraphicsFramebufferDesc& getFramebufferDesc() const noexcept override;
+
+		private:
+			bool bindRenderTexture(std::shared_ptr<GraphicsTexture> target, GLenum attachment, GLint level, GLint layer) noexcept;
+
+		private:
+			friend class GL20Device;
+			void setDevice(GraphicsDevicePtr device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+		private:
+			GL20Framebuffer(const GL20Framebuffer&) noexcept = delete;
+			GL20Framebuffer& operator=(const GL20Framebuffer&) noexcept = delete;
+
+		private:
+			GLuint _fbo;
+
+			GraphicsDeviceWeakPtr _device;
+			GraphicsFramebufferDesc _framebufferDesc;
+		};
+	}
+}
+
+#endif
+```  
+
+
+`OpenGL 20/gl20_input_layout.h`:
+
+```h
+#ifndef OCTOON_GL20_INPUT_LAYOUT_H_
+#define OCTOON_GL20_INPUT_LAYOUT_H_
+
+#include "gl20_types.h"
+
+namespace octoon
+{
+	namespace hal
+	{
+		class GL20InputLayout final : public GraphicsInputLayout
+		{
+			OctoonDeclareSubClass(GL20InputLayout, GraphicsInputLayout)
+		public:
+			GL20InputLayout() noexcept;
+			~GL20InputLayout() noexcept;
+
+			bool setup(const GraphicsInputLayoutDesc& desc) noexcept;
+			void close() noexcept;
+
+			void setDevice(const GraphicsDevicePtr& device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+			const GraphicsInputLayoutDesc& getInputLayoutDesc() const noexcept override;
+
+		private:
+			GL20InputLayout(const GL20InputLayout&) noexcept = delete;
+			GL20InputLayout& operator=(const GL20InputLayout&) noexcept = delete;
+
+		private:
+			GraphicsInputLayoutDesc _inputLayoutDesc;
+			GraphicsDeviceWeakPtr _device;
+		};
+	}
+}
+
+#endif
+```  
+
+`OpenGL 20/gl20_pipeline.h`:
+
+```h
+#ifndef OCTOON_GL20_PIPELINE_H_
+#define OCTOON_GL20_PIPELINE_H_
+
+#include "gl20_types.h"
+
+namespace octoon
+{
+	namespace hal
+	{
+		class GL20Pipeline final : public GraphicsPipeline
+		{
+			OctoonDeclareSubClass(GL20Pipeline, GraphicsPipeline)
+		public:
+			GL20Pipeline() noexcept;
+			virtual ~GL20Pipeline() noexcept;
+
+			bool setup(const GraphicsPipelineDesc& pipelineDesc) noexcept;
+			void close() noexcept;
+
+			void bindVertexBuffers(GL20VertexBuffers& vbos, bool forceUpdate, std::uint32_t startVertices = 0) noexcept;
+
+			void apply() noexcept;
+
+			const GraphicsPipelineDesc& getPipelineDesc() const noexcept override;
+
+		private:
+			friend class GL20Device;
+			void setDevice(GraphicsDevicePtr device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+		private:
+			GL20Pipeline(const GL20Pipeline&) noexcept = delete;
+			GL20Pipeline& operator=(const GL20Pipeline&) noexcept = delete;
+
+		private:
+			struct VertexAttrib
+			{
+				GLenum type;
+				GLuint index;
+				GLuint count;
+				GLuint stride;
+				GLuint size;
+				GLboolean normalize;
+				GLuint offset;
+			};
+
+			struct VertexBinding
+			{
+				GLuint slot;
+				GLuint index;
+				GLuint divisor;
+			};
+
+			std::vector<VertexBinding> _bindings;
+			std::vector<std::vector<VertexAttrib>> _attributes;
+
+			GraphicsProgramPtr _program;
+			GraphicsPipelineDesc _pipelineDesc;
+			GraphicsDeviceWeakPtr _device;
+		};
+	}
+}
+
+#endif
+```  
+
+`OpenGL 20/gl20_sampler.h`:
+
+```h
+#ifndef OCTOON_GL20_SAMPLER_H_
+#define OCTOON_GL20_SAMPLER_H_
+
+#include "gl20_types.h"
+
+namespace octoon 
+{
+	namespace hal
+	{
+		class GL20Sampler final : public GraphicsSampler
+		{
+			OctoonDeclareSubClass(GL20Sampler, GraphicsSampler)
+		public:
+			GL20Sampler() noexcept;
+			~GL20Sampler() noexcept;
+
+			bool setup(const GraphicsSamplerDesc& desc) except;
+			void close() noexcept;
+
+			const GraphicsSamplerDesc& getSamplerDesc() const noexcept override;
+		private:
+			friend class GL20Device;
+			void setDevice(GraphicsDevicePtr device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+		private:
+			GraphicsSamplerDesc _desc;
+			GraphicsDeviceWeakPtr _device;
+		};
+	}
+}
+
+#endif
+```  
+
+`OpenGL 20/gl20_shader.h`:
+
+```h
+#ifndef OCTOON_GL20_SHADER_H_
+#define OCTOON_GL20_SHADER_H_
+
+#include "gl20_types.h"
+
+namespace octoon
+{
+	namespace hal
+	{
+		class GL20GraphicsAttribute final : public GraphicsAttribute
+		{
+			OctoonDeclareSubClass(GL20GraphicsAttribute, GraphicsAttribute)
+		public:
+			GL20GraphicsAttribute() noexcept;
+			~GL20GraphicsAttribute() noexcept;
+
+			void setSemantic(std::string_view semantic) noexcept;
+			const std::string& getSemantic() const noexcept override;
+
+			void setSemanticIndex(std::uint32_t index) noexcept;
+			std::uint32_t getSemanticIndex() const noexcept override;
+
+			void setType(GraphicsFormat type) noexcept;
+			GraphicsFormat getType() const noexcept override;
+
+			void setBindingPoint(std::uint32_t bindingPoint) noexcept;
+			std::uint32_t getBindingPoint() const noexcept;
+
+		private:
+			GL20GraphicsAttribute(const GL20GraphicsAttribute&) noexcept = delete;
+			GL20GraphicsAttribute& operator=(const GL20GraphicsAttribute&) noexcept = delete;
+
+		private:
+			std::string _semantic;
+			std::uint32_t _semanticIndex;
+			std::uint32_t _bindingPoint;
+			GraphicsFormat _type;
+		};
+
+		class GL20GraphicsUniform final : public GraphicsUniform
+		{
+			OctoonDeclareSubClass(GL20GraphicsUniform, GraphicsUniform)
+		public:
+			GL20GraphicsUniform() noexcept;
+			~GL20GraphicsUniform() noexcept;
+
+			void setName(std::string_view name) noexcept;
+			const std::string& getName() const noexcept override;
+
+			void setSamplerName(std::string_view name) noexcept;
+			const std::string& getSamplerName() const noexcept override;
+
+			void setType(UniformAttributeFormat type) noexcept;
+			UniformAttributeFormat getType() const noexcept override;
+
+			void setOffset(std::uint32_t offset) noexcept;
+			std::uint32_t getOffset() const noexcept override;
+
+			void setBindingPoint(GLuint bindingPoint) noexcept;
+			GLuint getBindingPoint() const noexcept override;
+
+			void setShaderStageFlags(ShaderStageFlags flags) noexcept;
+			ShaderStageFlags getShaderStageFlags() const noexcept override;
+
+		private:
+			GL20GraphicsUniform(const GL20GraphicsUniform&) noexcept = delete;
+			GL20GraphicsUniform& operator=(const GL20GraphicsUniform&) noexcept = delete;
+
+		private:
+			std::string _name;
+			std::string _samplerName;
+			std::uint32_t _offset;
+			GLuint _bindingPoint;
+			UniformAttributeFormat _type;
+			ShaderStageFlags _stageFlags;
+		};
+
+		class GL20Shader final : public GraphicsShader
+		{
+			OctoonDeclareSubClass(GL20Shader, GraphicsShader)
+		public:
+			GL20Shader() noexcept;
+			~GL20Shader() noexcept;
+
+			bool setup(const GraphicsShaderDesc& desc) noexcept;
+			void close() noexcept;
+
+			GLuint getInstanceID() const noexcept;
+
+			const GraphicsShaderDesc& getShaderDesc() const noexcept override;
+
+		private:
+			static bool HlslCodes2GLSL(ShaderStageFlags stage, const std::string& codes, std::string& out);
+			static bool HlslByteCodes2GLSL(ShaderStageFlags stage, const char* codes, std::string& out);
+
+		private:
+			friend class GL20Device;
+			void setDevice(GraphicsDevicePtr device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+		private:
+			GL20Shader(const GL20Shader&) noexcept = delete;
+			GL20Shader& operator=(const GL20Shader&) noexcept = delete;
+
+		private:
+			GLuint _instance;
+			GraphicsDeviceWeakPtr _device;
+			GraphicsShaderDesc _shaderDesc;
+		};
+
+		class GL20Program final : public GraphicsProgram
+		{
+			OctoonDeclareSubClass(GL20Program, GraphicsProgram)
+		public:
+			GL20Program() noexcept;
+			~GL20Program() noexcept;
+
+			bool setup(const GraphicsProgramDesc& desc) noexcept;
+			void close() noexcept;
+
+			void apply() noexcept;
+
+			GLuint getInstanceID() const noexcept;
+
+			const GraphicsParams& getActiveParams() const noexcept override;
+			const GraphicsAttributes& getActiveAttributes() const noexcept override;
+
+			const GraphicsProgramDesc& getProgramDesc() const noexcept override;
+
+		private:
+			void _initActiveAttribute() noexcept;
+			void _initActiveUniform() noexcept;
+
+		private:
+			static GraphicsFormat toGraphicsFormat(GLenum type) noexcept;
+			static UniformAttributeFormat toGraphicsUniformType(std::string_view name, GLenum type) noexcept;
+
+		private:
+			friend class GL20Device;
+			void setDevice(GraphicsDevicePtr device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+		private:
+			GL20Program(const GL20Program&) noexcept = delete;
+			GL20Program& operator=(const GL20Program&) noexcept = delete;
+
+		private:
+
+			GLuint _program;
+
+			GraphicsParams _activeParams;
+			GraphicsAttributes  _activeAttributes;
+
+			GraphicsDeviceWeakPtr _device;
+			GraphicsProgramDesc _programDesc;
+		};
+	}
+}
+
+#endif
+```  
+
+`OpenGL 20/gl20_state.h`:
+
+```h
+#ifndef OCTOON_GL20_STATE_H_
+#define OCTOON_GL20_STATE_H_
+
+#include "gl20_types.h"
+
+namespace octoon
+{
+	namespace hal
+	{
+		class GL20GraphicsState : public RenderState
+		{
+			OctoonDeclareSubClass(GL20GraphicsState, RenderState)
+		public:
+			GL20GraphicsState() noexcept;
+			~GL20GraphicsState() noexcept;
+
+			bool setup(const RenderStateDesc& desc) noexcept;
+			void close() noexcept;
+
+			void apply(RenderStateDesc& last) noexcept;
+
+			const RenderStateDesc& getStateDesc() const noexcept override;
+
+		private:
+			friend class GL20Device;
+			void setDevice(GraphicsDevicePtr device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+		private:
+			GL20GraphicsState(const GL20GraphicsState&) = delete;
+			GL20GraphicsState& operator=(const GL20GraphicsState&) = delete;
+
+		private:
+			RenderStateDesc _stateDesc;
+			GraphicsDeviceWeakPtr _device;
+		};
+	}
+}
+
+#endif
+```  
+
+`OpenGL 20/gl20_texture.h`:
+
+```h
+#ifndef OCTOON_GL20_TEXTURE_H_
+#define OCTOON_GL20_TEXTURE_H_
+
+#include "gl20_types.h"
+
+namespace octoon
+{
+	namespace hal
+	{
+		class GL20Texture final : public GraphicsTexture
+		{
+			OctoonDeclareSubClass(GL20Texture, GraphicsTexture)
+		public:
+			GL20Texture() noexcept;
+			~GL20Texture() noexcept;
+
+			bool setup(const GraphicsTextureDesc& textureDesc) noexcept;
+			void close() noexcept;
+
+			void setDevice(const GraphicsDevicePtr& device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+			bool map(std::uint32_t x, std::uint32_t y, std::uint32_t w, std::uint32_t h, std::uint32_t mipLevel, void** data) noexcept override;
+			void unmap() noexcept override;
+
+			void setSampler(const GraphicsSamplerPtr& sampler) noexcept;
+
+			GLenum getTarget() const noexcept;
+			GLuint getInstanceID() const noexcept;
+
+			const std::uint64_t handle() const noexcept override;
+			const GraphicsTextureDesc& getTextureDesc() const noexcept override;
+
+		private:
+			static bool applySamplerWrap(GLenum target, SamplerWrap wrap) noexcept;
+			static bool applySamplerFilter(GLenum target, SamplerFilter minFilter, SamplerFilter magFilter) noexcept;
+
+		private:
+			GLenum _target;
+			GLuint _texture;
+			GraphicsSamplerPtr _sampler;
+			GraphicsTextureDesc _textureDesc;
+			GraphicsDeviceWeakPtr _device;
+		};
+	}
+}
+
+#endif
+```  
+
+`OpenGL 20/gl20_types.h`:
+
+```h
+#ifndef OCTOON_GL20_TYPES_H_
+#define OCTOON_GL20_TYPES_H_
+
+#include "ogl_swapchain.h"
+
+#if defined(__DEBUG__)
+#	if defined(_VISUAL_STUDIO_)
+#		pragma warning(disable : 4127)
+#	endif
+#	define GL_CHECK(x) do { x; GL20Check::checkError(); } while (false)
+#else
+#	define GL_CHECK(x) x
+#endif
+
+#if defined(__DEBUG__)
+#	if defined(_VISUAL_STUDIO_)
+#		pragma warning(disable : 4127)
+#	endif
+#	define GL_PLATFORM_LOG(format) GL20Check::debugOutput(format)
+#else
+#	define GL_PLATFORM_LOG(format)
+#endif
+
+#if defined(__DEBUG__)
+#	if defined(_VISUAL_STUDIO_)
+#		pragma warning(disable : 4127)
+#	endif
+#	define GL_PLATFORM_ASSERT(expr, format) if (!(expr)) { GL20Check::debugOutput(format); assert(expr); }
+#else
+#	define GL_PLATFORM_ASSERT(expr, format)
+#endif
+
+namespace octoon
+{
+	namespace hal
+	{
+		enum GL20Features
+		{
+			GL20_KHR_blend_equation_advanced,
+			GL20_KHR_blend_equation_advanced_coherent,
+			GL20_KHR_context_flush_control,
+			GL20_KHR_debug,
+			GL20_KHR_robust_buffer_access_behavior,
+			GL20_KHR_robustness,
+			GL20_KHR_texture_compression_astc_hdr,
+			GL20_KHR_texture_compression_astc_ldr,
+			GL20_OES_EGL_image,
+			GL20_OES_EGL_image_external,
+			GL20_OES_compressed_ETC1_RGB8_sub_texture,
+			GL20_OES_compressed_ETC1_RGB8_texture,
+			GL20_OES_compressed_paletted_texture,
+			GL20_OES_copy_image,
+			GL20_OES_depth24,
+			GL20_OES_depth32,
+			GL20_OES_depth_texture,
+			GL20_OES_draw_buffers_indexed,
+			GL20_OES_draw_elements_base_vertex,
+			GL20_OES_element_index_uint,
+			GL20_OES_fbo_render_mipmap,
+			GL20_OES_fragment_precision_high,
+			GL20_OES_geometry_point_size,
+			GL20_OES_geometry_shader,
+			GL20_OES_get_program_binary,
+			GL20_OES_gpu_shader5,
+			GL20_OES_mapbuffer,
+			GL20_OES_packed_depth_stencil,
+			GL20_OES_primitive_bounding_box,
+			GL20_OES_required_internalformat,
+			GL20_OES_rgb8_rgba8,
+			GL20_OES_sample_shading,
+			GL20_OES_sample_variables,
+			GL20_OES_shader_image_atomic,
+			GL20_OES_shader_io_blocks,
+			GL20_OES_shader_multisample_interpolation,
+			GL20_OES_standard_derivatives,
+			GL20_OES_stencil1,
+			GL20_OES_stencil4,
+			GL20_OES_surfaceless_context,
+			GL20_OES_tessellation_point_size,
+			GL20_OES_tessellation_shader,
+			GL20_OES_texture_3D,
+			GL20_OES_texture_border_clamp,
+			GL20_OES_texture_buffer,
+			GL20_OES_texture_compression_astc,
+			GL20_OES_texture_cube_map_array,
+			GL20_OES_texture_float,
+			GL20_OES_texture_float_linear,
+			GL20_OES_texture_half_float,
+			GL20_OES_texture_half_float_linear,
+			GL20_OES_texture_npot,
+			GL20_OES_texture_stencil8,
+			GL20_OES_texture_storage_multisample_2d_array,
+			GL20_OES_texture_view,
+			GL20_OES_vertex_array_object,
+			GL20_OES_vertex_half_float,
+			GL20_OES_vertex_type_10_10_10_2,
+			GL20_AMD_compressed_3DC_texture,
+			GL20_AMD_compressed_ATC_texture,
+			GL20_AMD_performance_monitor,
+			GL20_AMD_program_binary_Z400,
+			GL20_ANDROID_extension_pack_es31a,
+			GL20_ANGLE_depth_texture,
+			GL20_ANGLE_framebuffer_blit,
+			GL20_ANGLE_framebuffer_multisample,
+			GL20_ANGLE_instanced_arrays,
+			GL20_ANGLE_pack_reverse_row_order,
+			GL20_ANGLE_program_binary,
+			GL20_ANGLE_texture_compression_dxt3,
+			GL20_ANGLE_texture_compression_dxt5,
+			GL20_ANGLE_texture_usage,
+			GL20_ANGLE_translated_shader_source,
+			GL20_APPLE_clip_distance,
+			GL20_APPLE_color_buffer_packed_float,
+			GL20_APPLE_copy_texture_levels,
+			GL20_APPLE_framebuffer_multisample,
+			GL20_APPLE_rgb_422,
+			GL20_APPLE_sync,
+			GL20_APPLE_texture_format_BGRA8888,
+			GL20_APPLE_texture_max_level,
+			GL20_APPLE_texture_packed_float,
+			GL20_ARM_mali_program_binary,
+			GL20_ARM_mali_shader_binary,
+			GL20_ARM_rgba8,
+			GL20_ARM_shader_framebuffer_fetch,
+			GL20_ARM_shader_framebuffer_fetch_depth_stencil,
+			GL20_DMP_program_binary,
+			GL20_DMP_shader_binary,
+			GL20_EXT_base_instance,
+			GL20_EXT_blend_minmax,
+			GL20_EXT_color_buffer_half_float,
+			GL20_EXT_color_buffer_float,
+			GL20_EXT_copy_image,
+			GL20_EXT_debug_label,
+			GL20_EXT_debug_marker,
+			GL20_EXT_discard_framebuffer,
+			GL20_EXT_disjoint_timer_query,
+			GL20_EXT_draw_buffers,
+			GL20_EXT_draw_buffers_indexed,
+			GL20_EXT_draw_elements_base_vertex,
+			GL20_EXT_draw_instanced,
+			GL20_EXT_geometry_point_size,
+			GL20_EXT_geometry_shader,
+			GL20_EXT_gpu_shader5,
+			GL20_EXT_instanced_arrays,
+			GL20_EXT_map_buffer_range,
+			GL20_EXT_multi_draw_arrays,
+			GL20_EXT_multi_draw_indirect,
+			GL20_EXT_multisampled_render_to_texture,
+			GL20_EXT_multiview_draw_buffers,
+			GL20_EXT_occlusion_query_boolean,
+			GL20_EXT_primitive_bounding_box,
+			GL20_EXT_pvrtc_sRGB,
+			GL20_EXT_read_format_bgra,
+			GL20_EXT_render_snorm,
+			GL20_EXT_robustness,
+			GL20_EXT_sRGB,
+			GL20_EXT_sRGB_write_control,
+			GL20_EXT_separate_shader_objects,
+			GL20_EXT_shader_framebuffer_fetch,
+			GL20_EXT_shader_implicit_conversions,
+			GL20_EXT_shader_integer_mix,
+			GL20_EXT_shader_io_blocks,
+			GL20_EXT_shader_pixel_local_storage,
+			GL20_EXT_shader_texture_lod,
+			GL20_EXT_shadow_samplers,
+			GL20_EXT_tessellation_point_size,
+			GL20_EXT_tessellation_shader,
+			GL20_EXT_texture_border_clamp,
+			GL20_EXT_texture_buffer,
+			GL20_EXT_texture_compression_dxt1,
+			GL20_EXT_texture_compression_s3tc,
+			GL20_EXT_texture_cube_map_array,
+			GL20_EXT_texture_filter_anisotropic,
+			GL20_EXT_texture_format_BGRA8888,
+			GL20_EXT_texture_norm16,
+			GL20_EXT_texture_rg,
+			GL20_EXT_texture_sRGB_decode,
+			GL20_EXT_texture_storage,
+			GL20_EXT_texture_type_2_10_10_10_REV,
+			GL20_EXT_texture_view,
+			GL20_EXT_unpack_subimage,
+			GL20_FJ_shader_binary_GCCSO,
+			GL20_IMG_multisampled_render_to_texture,
+			GL20_IMG_program_binary,
+			GL20_IMG_read_format,
+			GL20_IMG_shader_binary,
+			GL20_IMG_texture_compression_pvrtc,
+			GL20_IMG_texture_compression_pvrtc2,
+			GL20_INTEL_performance_query,
+			GL20_NV_bindless_texture,
+			GL20_NV_blend_equation_advanced,
+			GL20_NV_blend_equation_advanced_coherent,
+			GL20_NV_conditional_render,
+			GL20_NV_copy_buffer,
+			GL20_NV_coverage_sample,
+			GL20_NV_depth_nonlinear,
+			GL20_NV_draw_buffers,
+			GL20_NV_draw_instanced,
+			GL20_NV_explicit_attrib_location,
+			GL20_NV_fbo_color_attachments,
+			GL20_NV_fence,
+			GL20_NV_framebuffer_blit,
+			GL20_NV_framebuffer_multisample,
+			GL20_NV_generate_mipmap_sRGB,
+			GL20_NV_image_formats,
+			GL20_NV_instanced_arrays,
+			GL20_NV_internalformat_sample_query,
+			GL20_NV_non_square_matrices,
+			GL20_NV_path_rendering,
+			GL20_NV_read_buffer,
+			GL20_NV_read_buffer_front,
+			GL20_NV_read_depth,
+			GL20_NV_read_depth_stencil,
+			GL20_NV_read_stencil,
+			GL20_NV_sRGB_formats,
+			GL20_NV_shader_noperspective_interpolation,
+			GL20_NV_shadow_samplers_array,
+			GL20_NV_shadow_samplers_cube,
+			GL20_NV_texture_border_clamp,
+			GL20_NV_texture_compression_s3tc_update,
+			GL20_NV_texture_npot_2D_mipmap,
+			GL20_NV_viewport_array,
+			GL20_QCOM_alpha_test,
+			GL20_QCOM_binning_control,
+			GL20_QCOM_driver_control,
+			GL20_QCOM_extended_get,
+			GL20_QCOM_extended_get2,
+			GL20_QCOM_perfmon_global_mode,
+			GL20_QCOM_tiled_rendering,
+			GL20_QCOM_writeonly_rendering,
+			GL20_VIV_shader_binary,
+			GL20_BeginRange = GL20_KHR_blend_equation_advanced,
+			GL20_EndRange = GL20_VIV_shader_binary,
+			GL20_RangeSize = (GL20_EndRange - GL20_BeginRange + 1),
+			GL20_MaxEnum = 0x7FFFFFFF
+		};
+
+		typedef std::shared_ptr<class GL20Device> GL20DevicePtr;
+		typedef std::shared_ptr<class OGLSwapchain> GL20SwapchainPtr;
+		typedef std::shared_ptr<class GL20Surface> GL20SurfacePtr;
+		typedef std::shared_ptr<class GL20DeviceContext> GL20DeviceContextPtr;
+		typedef std::shared_ptr<class GL20FramebufferLayout> GL20FramebufferLayoutPtr;
+		typedef std::shared_ptr<class GL20Framebuffer> GL20FramebufferPtr;
+		typedef std::shared_ptr<class GL20Shader> GL20ShaderPtr;
+		typedef std::shared_ptr<class GL20Program> GL20ProgramPtr;
+		typedef std::shared_ptr<class GL20GraphicsData> GL20GraphicsDataPtr;
+		typedef std::shared_ptr<class GL20InputLayout> GL20InputLayoutPtr;
+		typedef std::shared_ptr<class GL20GraphicsState> GL20GraphicsStatePtr;
+		typedef std::shared_ptr<class GL20Texture> GL20TexturePtr;
+		typedef std::shared_ptr<class GL20Sampler> GL20SamplerPtr;
+		typedef std::shared_ptr<class GL20Pipeline> GL20PipelinePtr;
+		typedef std::shared_ptr<class GL20DescriptorSetPool> GL20DescriptorSetPoolPtr;
+		typedef std::shared_ptr<class GL20DescriptorSet> GL20DescriptorSetPtr;
+		typedef std::shared_ptr<class GL20DescriptorSetLayout> GL20DescriptorSetLayoutPtr;
+		typedef std::shared_ptr<class GL20GraphicsAttribute> GL20GraphicsAttributePtr;
+		typedef std::shared_ptr<class GL20GraphicsUniform> GL20GraphicsUniformPtr;
+		typedef std::shared_ptr<class GL20GraphicsUniformBlock> GL20GraphicsUniformBlockPtr;
+
+		typedef std::weak_ptr<class GL20Device> GL20DeviceWeakPtr;
+		typedef std::weak_ptr<class GL20Surface> GL20SurfaceWeakPtr;
+		typedef std::weak_ptr<class GL20Swapchain> GL20SwapchainWeakPtr;
+		typedef std::weak_ptr<class GL20DeviceContext> GL20DeviceContextWeakPtr;
+		typedef std::weak_ptr<class GL20FramebufferLayout> GL20FramebufferLayoutWeakPtr;
+		typedef std::weak_ptr<class GL20Framebuffer> GL20FramebufferWeakPtr;
+		typedef std::weak_ptr<class GL20Shader> GL20ShaderWeakPtr;
+		typedef std::weak_ptr<class GL20Program> GL20ProgramWeakPtr;
+		typedef std::weak_ptr<class GL20GraphicsData> GL20GraphicsDataWeakPtr;
+		typedef std::weak_ptr<class GL20InputLayout> GL20InputLayoutWeakPtr;
+		typedef std::weak_ptr<class GL20GraphicsState> GL20GraphicsStateWeakPtr;
+		typedef std::weak_ptr<class GL20Texture> GL20TextureWeakPtr;
+		typedef std::weak_ptr<class GL20Sampler> GL20SamplerWeakPtr;
+		typedef std::weak_ptr<class GL20Pipeline> GL20PipelineWeakPtr;
+		typedef std::weak_ptr<class GL20DescriptorSetPool> GL20DescriptorSetPoolWeakPtr;
+		typedef std::weak_ptr<class GL20DescriptorSet> GL20DescriptorSetWeakPtr;
+		typedef std::weak_ptr<class GL20DescriptorSetLayout> GL20DescriptorSetLayoutWeakPtr;
+		typedef std::weak_ptr<class GL20GraphicsAttribute> GL20GraphicsAttributeWeakPtr;
+		typedef std::weak_ptr<class GL20GraphicsUniform> GL20GraphicsUniformWeakPtr;
+		typedef std::weak_ptr<class GL20GraphicsUniformBlock> GL20GraphicsUniformBlockWeakPtr;
+
+		typedef std::vector<GL20ShaderPtr> GL20Shaders;
+
+		struct GL20VertexBuffer
+		{
+			bool setDirty;
+			std::intptr_t offset;
+			GL20GraphicsDataPtr vbo;
+		};
+
+		typedef std::vector<GL20VertexBuffer> GL20VertexBuffers;
+
+		class GL20Types
+		{
+		public:
+			static bool setup() noexcept;
+
+			static GLenum asVertexType(VertexType type) noexcept;
+			static GLenum asVertexFormat(GraphicsFormat format) noexcept;
+			static GLenum asIndexType(IndexFormat type) noexcept;
+			static GLenum asShaderStage(ShaderStageFlags stage) noexcept;
+			static GLenum asTextureTarget(TextureDimension dim) noexcept;
+			static GLenum asTextureFormat(GraphicsFormat format) noexcept;
+			static GLenum asTextureType(GraphicsFormat format) noexcept;
+			static GLenum asTextureInternalFormat(GraphicsFormat format) noexcept;
+			static GLenum asCompareFunction(CompareFunction func) noexcept;
+			static GLenum asBlendFactor(BlendMode func) noexcept;
+			static GLenum asBlendOperation(BlendOp op) noexcept;
+			static GLenum asCullMode(CullMode mode) noexcept;
+			static GLenum asFrontFace(FrontFace face) noexcept;
+			static GLenum asFillMode(PolygonMode mode) noexcept;
+			static GLenum asStencilOperation(StencilOp stencilop) noexcept;
+			static GLenum asSamplerWrap(SamplerWrap wrap) noexcept;
+			static GLenum asSamplerMinFilter(SamplerFilter filter) noexcept;
+			static GLenum asSamplerMagFilter(SamplerFilter filter) noexcept;
+
+			static GLsizei getFormatNum(GLenum format, GLenum type) noexcept;
+			static GLsizei getCompressedTextureSize(GLsizei width, GLsizei height, GLsizei depth, GLenum internalFormat) noexcept;
+
+			static GLboolean isNormFormat(GraphicsFormat format) noexcept;
+			static GLboolean isSupportFeature(GL20Features features) noexcept;
+			static GLboolean isStencilFormat(GraphicsFormat format) noexcept;
+			static GLboolean isDepthFormat(GraphicsFormat format) noexcept;
+			static GLboolean isDepthStencilFormat(GraphicsFormat format) noexcept;
+			static GLboolean isCompressedTexture(GraphicsFormat format) noexcept;
+
+		private:
+			static GLboolean _gl20init;
+			static GLboolean _gl20Features[GL20Features::GL20_RangeSize];
+		};
+
+		class GL20Check
+		{
+		public:
+			static bool checkError() noexcept;
+
+			static void debugOutput(const char* message, ...) noexcept;
+		};
+	}
+}
+
+#endif
+```  
+
+
+请将vk_system中的_instance改为智能指针，这样我可以把vulkan的include移动到cpp里面去了

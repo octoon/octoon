@@ -74,7 +74,7 @@ namespace unreal
 		{
 			QMessageBox msg;
 			msg.setWindowTitle(tr("Error"));
-			msg.setText((const char*)u8"当前您的显卡可能并不支持OpenCL，或正在使用核显");
+			msg.setText((const char*)u8"褰撳墠鎮ㄧ殑鏄惧崱鍙兘骞朵笉鏀寔OpenCL锛屾垨姝ｅ湪浣跨敤鏍告樉");
 			msg.setIcon(QMessageBox::Information);
 			msg.setStandardButtons(QMessageBox::Ok);
 

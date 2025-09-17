@@ -1,4 +1,4 @@
-#include <octoon/hal/vulkan/vk_system.h>
+#include "vk14_system.h"
 
 namespace octoon
 {
@@ -24,11 +24,8 @@ namespace octoon
                 return true;
 
             enableValidationLayers_ = enableValidationLayers;
-            validationLayers_ = {
-                "VK_LAYER_KHRONOS_validation"
-            };
-
-            requiredExtensions_ = VulkanHelper::getRequiredExtensions(enableValidationLayers_);
+            validationLayers_ = getValidationLayers();
+            requiredExtensions_ = getRequiredExtensions(enableValidationLayers_);
 
             if (enableValidationLayers_ && !checkValidationLayerSupport())
                 return false;
@@ -39,7 +36,7 @@ namespace octoon
             appInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
             appInfo.pEngineName = "Octoon Engine";
             appInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
-            appInfo.apiVersion = VK_API_VERSION_1_0;
+            appInfo.apiVersion = VK_API_VERSION_1_4;
 
             VkInstanceCreateInfo createInfo = {};
             createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
@@ -68,7 +65,7 @@ namespace octoon
         }
 
         bool
-        VulkanSystem::checkValidationLayerSupport() const noexcept
+        VulkanSystem::checkValidationLayerSupport() noexcept
         {
             uint32_t layerCount;
             vkEnumerateInstanceLayerProperties(&layerCount, nullptr);
@@ -76,7 +73,11 @@ namespace octoon
             std::vector<VkLayerProperties> availableLayers(layerCount);
             vkEnumerateInstanceLayerProperties(&layerCount, availableLayers.data());
 
-            for (const char* layerName : validationLayers_)
+            std::vector<const char*> validationLayers = {
+                "VK_LAYER_KHRONOS_validation"
+            };
+
+            for (const char* layerName : validationLayers)
             {
                 bool layerFound = false;
 
@@ -96,16 +97,18 @@ namespace octoon
             return true;
         }
 
-        const std::vector<const char*>&
-        VulkanSystem::getValidationLayers() const noexcept
+        std::vector<const char*>
+        VulkanSystem::getValidationLayers() noexcept
         {
-            return validationLayers_;
+            return {
+                "VK_LAYER_KHRONOS_validation"
+            };
         }
 
-        const std::vector<const char*>&
-        VulkanSystem::getRequiredExtensions() const noexcept
+        std::vector<const char*>
+        VulkanSystem::getRequiredExtensions(bool enableValidationLayers) noexcept
         {
-            return requiredExtensions_;
+            return VulkanHelper::getRequiredExtensions(enableValidationLayers);
         }
 
         void

@@ -107,12 +107,12 @@ namespace octoon
 
 	struct PmxHeader
 	{
-		PmxUInt8 magic[3];       // Ê¼ÖÕÎªPMX
-		PmxUInt8 offset;         // Ê¼ÖÕÎª 0x20
-		PmxFloat version;        // °æ±¾
-		PmxUInt8 dataSize;       // Ê¼ÖÕ 0x08
+		PmxUInt8 magic[3];       // å§‹ç»ˆä¸ºPMX
+		PmxUInt8 offset;         // å§‹ç»ˆä¸º 0x20
+		PmxFloat version;        // ç‰ˆæœ¬
+		PmxUInt8 dataSize;       // å§‹ç»ˆ 0x08
 		PmxUInt8 encode;         // 0x00 UTF-16(LE) 0x01 UTF-8
-		PmxUInt8 addUVCount;     // ×·¼ÓµÄUV ( 1 ~ 4 )
+		PmxUInt8 addUVCount;     // è¿½åŠ çš„UV ( 1 ~ 4 )
 		PmxUInt8 sizeOfIndices;  // ( 1 or 2 or 4 )
 		PmxUInt8 sizeOfTexture;  // ( 1 or 2 or 4 )
 		PmxUInt8 sizeOfMaterial; // ( 1 or 2 or 4 )
@@ -166,7 +166,7 @@ namespace octoon
 		PmxFloat   edge;
 	};
 
-	typedef PmxUInt8 PmxIndex; //¶¥µãË÷Òý
+	typedef PmxUInt8 PmxIndex; //é¡¶ç‚¹ç´¢å¼•
 
 	struct PmxName
 	{

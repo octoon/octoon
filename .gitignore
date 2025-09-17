@@ -27,3 +27,4 @@ conan*.bat
 deactivate_conan*.bat
 /CMakeUserPresets.json
 /repo/
+.aider*

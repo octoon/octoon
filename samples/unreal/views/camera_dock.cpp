@@ -40,7 +40,7 @@ namespace unreal
 		titleLayout_->setContentsMargins(4, 0, 4, 0);
 
 		fovSpinbox_ = UDoubleSpinLine::create(this, tr("fov:"), 1.0f, 120.0f, 1.0f, 60.0f);
-		fovSpinbox_->doublespinbox_->setSuffix(u8"¡ã");
+		fovSpinbox_->doublespinbox_->setSuffix(u8"Â°");
 		fovSpinbox_->doublespinbox_->setDecimals(1);
 
 		fovSlider = new QSlider(Qt::Horizontal);
