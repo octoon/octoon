@@ -2,6 +2,7 @@
 #define OCTOON_EXCEPT_H_
 
 #include <octoon/runtime/platform.h>
+#include <octoon/runtime/stack_trace.h>
 #include <string>
 
 namespace octoon
@@ -29,6 +30,7 @@ namespace octoon
 	public:
 		virtual const char* what() const noexcept override;
 		virtual const error_code& code() const noexcept;
+		virtual const StackTrace& stackTrace() const noexcept;
 
 	protected:
 		exception(std::string_view msg, error_code&& code) noexcept;
@@ -48,6 +50,7 @@ namespace octoon
 	private:
 		std::string message_;
 		error_code code_;
+		StackTrace stackTrace_;
 	};
 
 	class invalid_iterator final : public exception

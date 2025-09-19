@@ -23,11 +23,16 @@ namespace octoon
 			VkDescriptorSetLayout getDescriptorSetLayout() const noexcept;
 
 		private:
+			friend class VK14Device;
+			void setDevice(const GraphicsDevicePtr& device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+		private:
 			VK14DescriptorSetLayout(const VK14DescriptorSetLayout&) = delete;
 			VK14DescriptorSetLayout& operator=(const VK14DescriptorSetLayout&) = delete;
 
 		private:
-			VkDevice _device;
+			GraphicsDeviceWeakPtr _devicePtr;
 			VkDescriptorSetLayout _descriptorSetLayout;
 			GraphicsDescriptorSetLayoutDesc _desc;
 		};
@@ -47,11 +52,16 @@ namespace octoon
 			VkDescriptorPool getDescriptorPool() const noexcept;
 
 		private:
+			friend class VK14Device;
+			void setDevice(const GraphicsDevicePtr& device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
+		private:
 			VK14DescriptorPool(const VK14DescriptorPool&) = delete;
 			VK14DescriptorPool& operator=(const VK14DescriptorPool&) = delete;
 
 		private:
-			VkDevice _device;
+			GraphicsDeviceWeakPtr _devicePtr;
 			VkDescriptorPool _descriptorPool;
 			GraphicsDescriptorPoolDesc _desc;
 		};
@@ -66,21 +76,26 @@ namespace octoon
 			bool setup(const GraphicsDescriptorSetDesc& desc) noexcept;
 			void close() noexcept;
 
-			void copy(std::uint32_t descriptorCopyCount, const GraphicsDescriptorSetPtr descriptorCopies[]) noexcept override;
-
-			const GraphicsDescriptorSetPtr& getDescriptorSet() const noexcept override;
+			const GraphicsUniformSets& getUniformSets() const noexcept override;
 			const GraphicsDescriptorSetDesc& getDescriptorSetDesc() const noexcept override;
 
 			VkDescriptorSet getDescriptorSet() noexcept;
+
+		private:
+			friend class VK14Device;
+			void setDevice(const GraphicsDevicePtr& device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
 
 		private:
 			VK14DescriptorSet(const VK14DescriptorSet&) = delete;
 			VK14DescriptorSet& operator=(const VK14DescriptorSet&) = delete;
 
 		private:
-			VkDevice _device;
+			GraphicsDeviceWeakPtr _devicePtr;
 			VkDescriptorSet _descriptorSet;
+			VkDescriptorPool _descriptorPool;
 			GraphicsDescriptorSetDesc _desc;
+			GraphicsUniformSets _uniformSets;
 		};
 	}
 }

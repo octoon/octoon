@@ -7,8 +7,12 @@
 #include "vk14_framebuffer.h"
 #include "vk14_shader.h"
 #include "vk14_pipeline.h"
+#include "vk14_descriptor.h"
+#include "vk14_system.h"
 #include "../Vulkan Common/vk_swapchain.h"
 #include <octoon/runtime/except.h>
+#include <iostream>
+#include <vector>
 
 namespace octoon
 {
@@ -57,7 +61,42 @@ namespace octoon
 
 		void VK14Device::close() noexcept
 		{
+			// 清理设备上下文 - 这会强制释放相关资源
 			_deviceContexts.clear();
+
+			// 清理设备属性
+			_deviceProperty.reset();
+
+			// 销毁命令池
+			if (_commandPool != VK_NULL_HANDLE && vkDestroyCommandPool && _device != VK_NULL_HANDLE)
+			{
+				vkDestroyCommandPool(_device, _commandPool, nullptr);
+				_commandPool = VK_NULL_HANDLE;
+			}
+
+			if (_device != VK_NULL_HANDLE)
+			{
+				// 等待设备空闲，确保所有操作完成
+				if (vkDeviceWaitIdle)
+				{
+					VkResult result = vkDeviceWaitIdle(_device);
+					if (result != VK_SUCCESS)
+					{
+						std::cerr << "WARNING: vkDeviceWaitIdle failed with result: " << result << std::endl;
+					}
+				}
+
+				// 确保vkDestroyDevice函数指针可用
+				if (vkDestroyDevice)
+				{
+					vkDestroyDevice(_device, nullptr);
+				}
+				_device = VK_NULL_HANDLE;
+			}
+
+			_physicalDevice = VK_NULL_HANDLE;
+			_graphicsQueue = VK_NULL_HANDLE;
+			_presentQueue = VK_NULL_HANDLE;
 		}
 
 		std::shared_ptr<GraphicsSwapchain> VK14Device::createSwapchain(const GraphicsSwapchainDesc& desc) noexcept
@@ -167,19 +206,28 @@ namespace octoon
 
 		GraphicsDescriptorSetPtr VK14Device::createDescriptorSet(const GraphicsDescriptorSetDesc& desc) noexcept
 		{
-			// TODO: 实现VK14DescriptorSet
+			auto descriptorSet = std::make_shared<VK14DescriptorSet>();
+			descriptorSet->setDevice(this->downcast_pointer<GraphicsDevice>());
+			if (descriptorSet->setup(desc))
+				return descriptorSet;
 			return nullptr;
 		}
 
 		GraphicsDescriptorSetLayoutPtr VK14Device::createDescriptorSetLayout(const GraphicsDescriptorSetLayoutDesc& desc) noexcept
 		{
-			// TODO: 实现VK14DescriptorSetLayout
+			auto layout = std::make_shared<VK14DescriptorSetLayout>();
+			layout->setDevice(this->downcast_pointer<GraphicsDevice>());
+			if (layout->setup(desc))
+				return layout;
 			return nullptr;
 		}
 
 		GraphicsDescriptorPoolPtr VK14Device::createDescriptorPool(const GraphicsDescriptorPoolDesc& desc) noexcept
 		{
-			// TODO: 实现VK14DescriptorPool
+			auto pool = std::make_shared<VK14DescriptorPool>();
+			pool->setDevice(this->downcast_pointer<GraphicsDevice>());
+			if (pool->setup(desc))
+				return pool;
 			return nullptr;
 		}
 
@@ -235,7 +283,100 @@ namespace octoon
 
 		bool VK14Device::createLogicalDevice() noexcept
 		{
-			// TODO: 创建Vulkan逻辑设备
+			// 临时实现：获取第一个可用的物理设备并创建逻辑设备
+			auto system = VulkanSystem::instance();
+			if (!system || !system->isInitialized())
+			{
+				std::cerr << "VulkanSystem not initialized" << std::endl;
+				return false;
+			}
+
+			// 检查vkGetDeviceProcAddr是否已经加载
+			if (!vkGetDeviceProcAddr)
+			{
+				std::cerr << "ERROR: vkGetDeviceProcAddr is null! VulkanSystem may not be properly initialized." << std::endl;
+				return false;
+			}
+
+			VkInstance instance = system->getInstance();
+
+			// 枚举物理设备
+			uint32_t deviceCount = 0;
+			vkEnumeratePhysicalDevices(instance, &deviceCount, nullptr);
+			if (deviceCount == 0)
+			{
+				std::cerr << "Failed to find GPUs with Vulkan support!" << std::endl;
+				return false;
+			}
+
+			std::vector<VkPhysicalDevice> devices(deviceCount);
+			vkEnumeratePhysicalDevices(instance, &deviceCount, devices.data());
+
+			// 使用第一个设备
+			_physicalDevice = devices[0];
+
+			// 查找队列族
+			uint32_t queueFamilyCount = 0;
+			vkGetPhysicalDeviceQueueFamilyProperties(_physicalDevice, &queueFamilyCount, nullptr);
+			std::vector<VkQueueFamilyProperties> queueFamilies(queueFamilyCount);
+			vkGetPhysicalDeviceQueueFamilyProperties(_physicalDevice, &queueFamilyCount, queueFamilies.data());
+
+			// 找到支持图形的队列族
+			bool foundGraphicsQueue = false;
+			for (uint32_t i = 0; i < queueFamilyCount; i++)
+			{
+				if (queueFamilies[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
+				{
+					_graphicsQueueFamily = i;
+					_presentQueueFamily = i; // 临时假设同一个队列族
+					foundGraphicsQueue = true;
+					break;
+				}
+			}
+
+			if (!foundGraphicsQueue)
+			{
+				std::cerr << "Could not find queue families with required properties on physical device " << std::hex << _physicalDevice << "!" << std::endl;
+				return false;
+			}
+
+			// 创建逻辑设备
+			VkDeviceQueueCreateInfo queueCreateInfo = {};
+			queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+			queueCreateInfo.queueFamilyIndex = _graphicsQueueFamily;
+			queueCreateInfo.queueCount = 1;
+			float queuePriority = 1.0f;
+			queueCreateInfo.pQueuePriorities = &queuePriority;
+
+			VkPhysicalDeviceFeatures deviceFeatures = {};
+
+			VkDeviceCreateInfo createInfo = {};
+			createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+			createInfo.pQueueCreateInfos = &queueCreateInfo;
+			createInfo.queueCreateInfoCount = 1;
+			createInfo.pEnabledFeatures = &deviceFeatures;
+			createInfo.enabledExtensionCount = 0;
+
+			if (vkCreateDevice(_physicalDevice, &createInfo, nullptr, &_device) != VK_SUCCESS)
+			{
+				std::cerr << "Failed to create logical device!" << std::endl;
+				return false;
+			}
+
+			// 先加载设备相关函数
+			loadDeviceFunctions(_device);
+
+			// 验证函数指针是否已加载
+			if (!vkGetDeviceQueue)
+			{
+				std::cerr << "ERROR: vkGetDeviceQueue is still null after loading!" << std::endl;
+				return false;
+			}
+
+			// 然后获取队列句柄
+			vkGetDeviceQueue(_device, _graphicsQueueFamily, 0, &_graphicsQueue);
+			vkGetDeviceQueue(_device, _presentQueueFamily, 0, &_presentQueue);
+
 			return true;
 		}
 

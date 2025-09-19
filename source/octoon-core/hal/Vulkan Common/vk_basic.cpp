@@ -1,8 +1,10 @@
 #include "vk_basic.h"
 #include <GLFW/glfw3.h>
+#include <iostream>
 
 // Vulkan function pointers
 PFN_vkGetInstanceProcAddr vkGetInstanceProcAddr = nullptr;
+PFN_vkGetDeviceProcAddr vkGetDeviceProcAddr = nullptr;
 PFN_vkCreateInstance vkCreateInstance = nullptr;
 PFN_vkDestroyInstance vkDestroyInstance = nullptr;
 PFN_vkEnumeratePhysicalDevices vkEnumeratePhysicalDevices = nullptr;
@@ -12,6 +14,7 @@ PFN_vkGetPhysicalDeviceQueueFamilyProperties vkGetPhysicalDeviceQueueFamilyPrope
 PFN_vkCreateDevice vkCreateDevice = nullptr;
 PFN_vkDestroyDevice vkDestroyDevice = nullptr;
 PFN_vkGetDeviceQueue vkGetDeviceQueue = nullptr;
+PFN_vkDeviceWaitIdle vkDeviceWaitIdle = nullptr;
 PFN_vkCreateCommandPool vkCreateCommandPool = nullptr;
 PFN_vkDestroyCommandPool vkDestroyCommandPool = nullptr;
 PFN_vkCreateGraphicsPipelines vkCreateGraphicsPipelines = nullptr;
@@ -31,6 +34,15 @@ PFN_vkDestroyRenderPass vkDestroyRenderPass = nullptr;
 PFN_vkCreateFramebuffer vkCreateFramebuffer = nullptr;
 PFN_vkDestroyFramebuffer vkDestroyFramebuffer = nullptr;
 
+// Descriptor set function pointers
+PFN_vkCreateDescriptorSetLayout vkCreateDescriptorSetLayout = nullptr;
+PFN_vkDestroyDescriptorSetLayout vkDestroyDescriptorSetLayout = nullptr;
+PFN_vkCreateDescriptorPool vkCreateDescriptorPool = nullptr;
+PFN_vkDestroyDescriptorPool vkDestroyDescriptorPool = nullptr;
+PFN_vkAllocateDescriptorSets vkAllocateDescriptorSets = nullptr;
+PFN_vkFreeDescriptorSets vkFreeDescriptorSets = nullptr;
+PFN_vkUpdateDescriptorSets vkUpdateDescriptorSets = nullptr;
+
 namespace octoon
 {
     namespace hal
@@ -47,11 +59,112 @@ namespace octoon
             if (initialized)
                 return true;
 
-            // TODO: Load Vulkan function pointers from vulkan-1.dll
-            // This would typically use vkGetInstanceProcAddr or similar
+#ifdef _WIN32
+            // 在Windows上加载vulkan-1.dll
+            HMODULE vulkanLib = LoadLibraryA("vulkan-1.dll");
+            if (!vulkanLib)
+            {
+                std::cerr << "Failed to load vulkan-1.dll" << std::endl;
+                return false;
+            }
 
+            // 获取vkGetInstanceProcAddr函数
+            vkGetInstanceProcAddr = (PFN_vkGetInstanceProcAddr)GetProcAddress(vulkanLib, "vkGetInstanceProcAddr");
+            if (!vkGetInstanceProcAddr)
+            {
+                std::cerr << "Failed to get vkGetInstanceProcAddr" << std::endl;
+                FreeLibrary(vulkanLib);
+                return false;
+            }
+
+            // 加载全局Vulkan函数
+            vkCreateInstance = (PFN_vkCreateInstance)vkGetInstanceProcAddr(VK_NULL_HANDLE, "vkCreateInstance");
+            vkEnumerateInstanceLayerProperties = (PFN_vkEnumerateInstanceLayerProperties)vkGetInstanceProcAddr(VK_NULL_HANDLE, "vkEnumerateInstanceLayerProperties");
+
+            // 注意：vkGetDeviceProcAddr需要在创建实例后加载，这里先不加载
+
+            // 检查核心函数是否加载成功
+            if (!vkCreateInstance || !vkEnumerateInstanceLayerProperties)
+            {
+                std::cerr << "Failed to load core Vulkan functions" << std::endl;
+                std::cerr << "vkCreateInstance: " << (void*)vkCreateInstance << std::endl;
+                std::cerr << "vkEnumerateInstanceLayerProperties: " << (void*)vkEnumerateInstanceLayerProperties << std::endl;
+                FreeLibrary(vulkanLib);
+                return false;
+            }
+
+#else
+            // Linux/macOS implementation
+            // TODO: Implement dlopen/dlsym for Vulkan
+            std::cerr << "Vulkan function loading not implemented for this platform" << std::endl;
+            return false;
+#endif
+
+            std::cout << "Successfully loaded Vulkan functions" << std::endl;
             initialized = true;
             return true;
+        }
+
+        void loadInstanceFunctions(VkInstance instance) noexcept
+        {
+            if (!vkGetInstanceProcAddr)
+                return;
+
+            // 首先加载vkGetDeviceProcAddr，这是从实例加载的
+            vkGetDeviceProcAddr = (PFN_vkGetDeviceProcAddr)vkGetInstanceProcAddr(instance, "vkGetDeviceProcAddr");
+
+            // 加载实例相关函数
+            vkEnumeratePhysicalDevices = (PFN_vkEnumeratePhysicalDevices)vkGetInstanceProcAddr(instance, "vkEnumeratePhysicalDevices");
+            vkGetPhysicalDeviceProperties = (PFN_vkGetPhysicalDeviceProperties)vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceProperties");
+            vkGetPhysicalDeviceFeatures = (PFN_vkGetPhysicalDeviceFeatures)vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceFeatures");
+            vkGetPhysicalDeviceQueueFamilyProperties = (PFN_vkGetPhysicalDeviceQueueFamilyProperties)vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceQueueFamilyProperties");
+            vkCreateDevice = (PFN_vkCreateDevice)vkGetInstanceProcAddr(instance, "vkCreateDevice");
+            vkDestroyInstance = (PFN_vkDestroyInstance)vkGetInstanceProcAddr(instance, "vkDestroyInstance");
+
+            // 加载扩展函数
+            vkCreateSwapchainKHR = (PFN_vkCreateSwapchainKHR)vkGetInstanceProcAddr(instance, "vkCreateSwapchainKHR");
+            vkDestroySwapchainKHR = (PFN_vkDestroySwapchainKHR)vkGetInstanceProcAddr(instance, "vkDestroySwapchainKHR");
+            vkGetSwapchainImagesKHR = (PFN_vkGetSwapchainImagesKHR)vkGetInstanceProcAddr(instance, "vkGetSwapchainImagesKHR");
+
+            // 调试扩展函数
+            vkCreateDebugUtilsMessengerEXT = (PFN_vkCreateDebugUtilsMessengerEXT)vkGetInstanceProcAddr(instance, "vkCreateDebugUtilsMessengerEXT");
+            vkDestroyDebugUtilsMessengerEXT = (PFN_vkDestroyDebugUtilsMessengerEXT)vkGetInstanceProcAddr(instance, "vkDestroyDebugUtilsMessengerEXT");
+            vkCmdBeginDebugUtilsLabelEXT = (PFN_vkCmdBeginDebugUtilsLabelEXT)vkGetInstanceProcAddr(instance, "vkCmdBeginDebugUtilsLabelEXT");
+            vkCmdEndDebugUtilsLabelEXT = (PFN_vkCmdEndDebugUtilsLabelEXT)vkGetInstanceProcAddr(instance, "vkCmdEndDebugUtilsLabelEXT");
+        }
+
+        void loadDeviceFunctions(VkDevice device) noexcept
+        {
+            if (!vkGetDeviceProcAddr)
+                return;
+
+            // 加载设备相关函数
+            vkDestroyDevice = (PFN_vkDestroyDevice)vkGetDeviceProcAddr(device, "vkDestroyDevice");
+            vkGetDeviceQueue = (PFN_vkGetDeviceQueue)vkGetDeviceProcAddr(device, "vkGetDeviceQueue");
+            vkDeviceWaitIdle = (PFN_vkDeviceWaitIdle)vkGetDeviceProcAddr(device, "vkDeviceWaitIdle");
+            vkCreateCommandPool = (PFN_vkCreateCommandPool)vkGetDeviceProcAddr(device, "vkCreateCommandPool");
+            vkDestroyCommandPool = (PFN_vkDestroyCommandPool)vkGetDeviceProcAddr(device, "vkDestroyCommandPool");
+            vkCreateGraphicsPipelines = (PFN_vkCreateGraphicsPipelines)vkGetDeviceProcAddr(device, "vkCreateGraphicsPipelines");
+            vkDestroyPipeline = (PFN_vkDestroyPipeline)vkGetDeviceProcAddr(device, "vkDestroyPipeline");
+            vkCreatePipelineLayout = (PFN_vkCreatePipelineLayout)vkGetDeviceProcAddr(device, "vkCreatePipelineLayout");
+            vkDestroyPipelineLayout = (PFN_vkDestroyPipelineLayout)vkGetDeviceProcAddr(device, "vkDestroyPipelineLayout");
+            vkCreateSampler = (PFN_vkCreateSampler)vkGetDeviceProcAddr(device, "vkCreateSampler");
+            vkDestroySampler = (PFN_vkDestroySampler)vkGetDeviceProcAddr(device, "vkDestroySampler");
+            vkCreateShaderModule = (PFN_vkCreateShaderModule)vkGetDeviceProcAddr(device, "vkCreateShaderModule");
+            vkDestroyShaderModule = (PFN_vkDestroyShaderModule)vkGetDeviceProcAddr(device, "vkDestroyShaderModule");
+            vkCreateRenderPass = (PFN_vkCreateRenderPass)vkGetDeviceProcAddr(device, "vkCreateRenderPass");
+            vkDestroyRenderPass = (PFN_vkDestroyRenderPass)vkGetDeviceProcAddr(device, "vkDestroyRenderPass");
+            vkCreateFramebuffer = (PFN_vkCreateFramebuffer)vkGetDeviceProcAddr(device, "vkCreateFramebuffer");
+            vkDestroyFramebuffer = (PFN_vkDestroyFramebuffer)vkGetDeviceProcAddr(device, "vkDestroyFramebuffer");
+
+            // Load descriptor set functions
+            vkCreateDescriptorSetLayout = (PFN_vkCreateDescriptorSetLayout)vkGetDeviceProcAddr(device, "vkCreateDescriptorSetLayout");
+            vkDestroyDescriptorSetLayout = (PFN_vkDestroyDescriptorSetLayout)vkGetDeviceProcAddr(device, "vkDestroyDescriptorSetLayout");
+            vkCreateDescriptorPool = (PFN_vkCreateDescriptorPool)vkGetDeviceProcAddr(device, "vkCreateDescriptorPool");
+            vkDestroyDescriptorPool = (PFN_vkDestroyDescriptorPool)vkGetDeviceProcAddr(device, "vkDestroyDescriptorPool");
+            vkAllocateDescriptorSets = (PFN_vkAllocateDescriptorSets)vkGetDeviceProcAddr(device, "vkAllocateDescriptorSets");
+            vkFreeDescriptorSets = (PFN_vkFreeDescriptorSets)vkGetDeviceProcAddr(device, "vkFreeDescriptorSets");
+            vkUpdateDescriptorSets = (PFN_vkUpdateDescriptorSets)vkGetDeviceProcAddr(device, "vkUpdateDescriptorSets");
         }
 
         std::vector<const char*>

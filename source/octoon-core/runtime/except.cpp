@@ -27,18 +27,21 @@ namespace octoon
 	exception::exception(std::string_view msg, error_code&& code) noexcept
 		: message_(std::move(msg))
 		, code_(std::move(code))
+		, stackTrace_(StackTrace::capture(2)) // skip 2 frames: this constructor and the create() function
 	{
 	}
 
 	exception::exception(std::string_view msg, const error_code& code) noexcept
 		: message_(msg)
 		, code_(code)
+		, stackTrace_(StackTrace::capture(2)) // skip 2 frames: this constructor and the create() function
 	{
 	}
 
 	exception::exception(exception&& move) noexcept
 		: message_(std::move(move.message_))
 		, code_(std::move(move.code_))
+		, stackTrace_(std::move(move.stackTrace_))
 	{
 	}
 
@@ -56,5 +59,11 @@ namespace octoon
 	exception::code() const noexcept
 	{
 		return (code_);
+	}
+
+	const StackTrace&
+	exception::stackTrace() const noexcept
+	{
+		return stackTrace_;
 	}
 }

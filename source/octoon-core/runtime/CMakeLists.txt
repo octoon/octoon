@@ -23,6 +23,10 @@ SET(RUNTIME_LIST
 	${HEADER_PATH}/profiling_scope.h
 	${HEADER_PATH}/except.h
 	${SOURCE_PATH}/except.cpp
+	${HEADER_PATH}/stack_trace.h
+	${SOURCE_PATH}/stack_trace.cpp
+	${HEADER_PATH}/exception_handler.h
+	${SOURCE_PATH}/exception_handler.cpp
 	${HEADER_PATH}/string.h
 	${SOURCE_PATH}/string.cpp
 	${HEADER_PATH}/guid.h

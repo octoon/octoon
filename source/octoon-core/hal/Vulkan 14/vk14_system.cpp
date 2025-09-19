@@ -1,4 +1,6 @@
 #include "vk14_system.h"
+#include "../Vulkan Common/vk_basic.h"
+#include <iostream>
 
 namespace octoon
 {
@@ -23,12 +25,22 @@ namespace octoon
             if (initialized_)
                 return true;
 
+            // 首先初始化Vulkan函数指针
+            if (!initVkExtension())
+            {
+                std::cerr << "Failed to initialize Vulkan extensions" << std::endl;
+                return false;
+            }
+
             enableValidationLayers_ = enableValidationLayers;
             validationLayers_ = getValidationLayers();
             requiredExtensions_ = getRequiredExtensions(enableValidationLayers_);
 
             if (enableValidationLayers_ && !checkValidationLayerSupport())
+            {
+                std::cerr << "Validation layers requested, but not available!" << std::endl;
                 return false;
+            }
 
             VkApplicationInfo appInfo = {};
             appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
@@ -56,9 +68,13 @@ namespace octoon
 
             if (vkCreateInstance(&createInfo, nullptr, &instance_) != VK_SUCCESS)
             {
+                std::cerr << "Failed to create Vulkan instance!" << std::endl;
                 close();
                 return false;
             }
+
+            // 加载实例相关函数
+            loadInstanceFunctions(instance_);
 
             initialized_ = true;
             return true;
@@ -116,7 +132,10 @@ namespace octoon
         {
             if (instance_)
             {
-                vkDestroyInstance(instance_, nullptr);
+                if (vkDestroyInstance)
+                {
+                    vkDestroyInstance(instance_, nullptr);
+                }
                 instance_ = VK_NULL_HANDLE;
             }
             initialized_ = false;

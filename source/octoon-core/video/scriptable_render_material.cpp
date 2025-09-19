@@ -2508,9 +2508,13 @@ namespace octoon
 			{
 				GraphicsDescriptorSetDesc descriptorSet;
 				descriptorSet.setDescriptorSetLayout(pipeline.getDescriptorSetLayout());
+
 				descriptorSet_ = context->getDevice()->createDescriptorSet(descriptorSet);
 				if (!descriptorSet_)
+				{
+					std::cerr << "ERROR: ScriptableRenderMaterial - createDescriptorSet() failed!" << std::endl;
 					return;
+				}
 
 				auto begin = descriptorSet_->getUniformSets().begin();
 				auto end = descriptorSet_->getUniformSets().end();
@@ -2605,6 +2609,12 @@ namespace octoon
 	void
 	ScriptableRenderMaterial::updateParameters(bool force) noexcept
 	{
+		if (!descriptorSet_)
+		{
+			std::cerr << "ERROR: ScriptableRenderMaterial::updateParameters - descriptorSet_ is null!" << std::endl;
+			return;
+		}
+
 		if (this->material_->isDirty() || force)
 		{
 			auto begin = descriptorSet_->getUniformSets().begin();

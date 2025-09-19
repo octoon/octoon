@@ -11,6 +11,7 @@
 
 // Vulkan function loading
 extern PFN_vkGetInstanceProcAddr vkGetInstanceProcAddr;
+extern PFN_vkGetDeviceProcAddr vkGetDeviceProcAddr;
 extern PFN_vkCreateInstance vkCreateInstance;
 extern PFN_vkDestroyInstance vkDestroyInstance;
 extern PFN_vkEnumeratePhysicalDevices vkEnumeratePhysicalDevices;
@@ -20,6 +21,7 @@ extern PFN_vkGetPhysicalDeviceQueueFamilyProperties vkGetPhysicalDeviceQueueFami
 extern PFN_vkCreateDevice vkCreateDevice;
 extern PFN_vkDestroyDevice vkDestroyDevice;
 extern PFN_vkGetDeviceQueue vkGetDeviceQueue;
+extern PFN_vkDeviceWaitIdle vkDeviceWaitIdle;
 extern PFN_vkCreateCommandPool vkCreateCommandPool;
 extern PFN_vkDestroyCommandPool vkDestroyCommandPool;
 extern PFN_vkCreateGraphicsPipelines vkCreateGraphicsPipelines;
@@ -42,6 +44,15 @@ extern PFN_vkCreateRenderPass vkCreateRenderPass;
 extern PFN_vkDestroyRenderPass vkDestroyRenderPass;
 extern PFN_vkCreateFramebuffer vkCreateFramebuffer;
 extern PFN_vkDestroyFramebuffer vkDestroyFramebuffer;
+
+// Descriptor set function pointers
+extern PFN_vkCreateDescriptorSetLayout vkCreateDescriptorSetLayout;
+extern PFN_vkDestroyDescriptorSetLayout vkDestroyDescriptorSetLayout;
+extern PFN_vkCreateDescriptorPool vkCreateDescriptorPool;
+extern PFN_vkDestroyDescriptorPool vkDestroyDescriptorPool;
+extern PFN_vkAllocateDescriptorSets vkAllocateDescriptorSets;
+extern PFN_vkFreeDescriptorSets vkFreeDescriptorSets;
+extern PFN_vkUpdateDescriptorSets vkUpdateDescriptorSets;
 
 namespace octoon
 {
@@ -75,6 +86,12 @@ namespace octoon
 
         // 初始化Vulkan扩展
         bool initVkExtension() noexcept;
+
+        // 加载实例相关函数
+        void loadInstanceFunctions(VkInstance instance) noexcept;
+
+        // 加载设备相关函数
+        void loadDeviceFunctions(VkDevice device) noexcept;
 
         // 检查设备扩展支持
         bool checkDeviceExtensionSupport(VkPhysicalDevice device, const std::vector<const char*>& extensions) noexcept;

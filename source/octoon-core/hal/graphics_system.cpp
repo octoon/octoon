@@ -13,9 +13,9 @@
 #if defined(OCTOON_FEATURE_HAL_USE_OPENGL33)
 #	include "OpenGL 33/gl33_device.h"
 #endif
-#if defined(OCTOON_FEATURE_HAL_USE_VULKAN)
-#   include "Vulkan/vk_system.h"
-#	include "Vulkan/vk_device.h"
+#if defined(OCTOON_FEATURE_HAL_USE_VULKAN14)
+#   include "Vulkan 14/vk14_system.h"
+#	include "Vulkan 14/vk14_device.h"
 #endif
 
 namespace octoon
@@ -97,13 +97,13 @@ namespace octoon
 		}
 
 #endif
-#if defined(OCTOON_FEATURE_HAL_USE_VULKAN)
+#if defined(OCTOON_FEATURE_HAL_USE_VULKAN14)
 		if (deviceType == GraphicsDeviceType::Vulkan)
 		{
-			if (!VulkanSystem::instance()->open())
-				return false;
+			if (!hal::VulkanSystem::instance()->open(deviceDesc.isEnabledDebugControl()))
+				return nullptr;
 
-			auto device = std::make_shared<VulkanDevice>();
+			auto device = std::make_shared<hal::VK14Device>();
 			if (device->setup(deviceDesc))
 			{
 				_devices.push_back(device);
@@ -111,7 +111,7 @@ namespace octoon
 			}
 
 			return nullptr;
-}
+		}
 #endif
 		return nullptr;
 	}
