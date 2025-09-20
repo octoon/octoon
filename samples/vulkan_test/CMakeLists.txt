@@ -1,0 +1,34 @@
+SET(LIB_NAME vulkan_test)
+SET(LIB_OUTNAME octoon-${LIB_NAME})
+
+SET(HEADER_PATH ${OCTOON_PATH_HEADER})
+SET(SOURCE_PATH ${OCTOON_PATH_SAMPLES}/vulkan_test)
+
+SET(CMAKE_CXX_STANDARD 17)
+SET(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# 源文件
+SET(SOURCES
+    ${SOURCE_PATH}/main.cpp
+    ${SOURCE_PATH}/vulkan_triangle_test.cpp
+    ${SOURCE_PATH}/vulkan_triangle_test.h
+)
+
+SOURCE_GROUP("vulkan_test" FILES ${SOURCES})
+
+# 创建可执行文件
+ADD_EXECUTABLE(${LIB_OUTNAME} ${SOURCES})
+
+# 包含目录
+target_include_directories(${LIB_OUTNAME} PRIVATE
+    ${OCTOON_PATH_INCLUDE}
+)
+
+# 链接库
+target_link_libraries(${LIB_OUTNAME} PRIVATE
+    octoon-core
+)
+
+# 设置输出目录
+SET_TARGET_PROPERTIES(${LIB_OUTNAME} PROPERTIES OUTPUT_NAME ${LIB_NAME})
+SET_TARGET_PROPERTIES(${LIB_OUTNAME} PROPERTIES FOLDER "samples")

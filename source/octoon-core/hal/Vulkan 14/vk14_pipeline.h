@@ -37,6 +37,9 @@ namespace octoon
 			bool setupColorBlendState() noexcept;
 			bool setupDynamicState() noexcept;
 			bool setupPipelineLayout() noexcept;
+			bool setupShaderStages() noexcept;
+			bool setupViewportState() noexcept;
+			bool createSimpleRenderPass() noexcept;
 
 		private:
 			VK14Pipeline(const VK14Pipeline&) = delete;
@@ -46,8 +49,26 @@ namespace octoon
 			VkDevice _device;
 			VkPipeline _pipeline;
 			VkPipelineLayout _pipelineLayout;
+			VkRenderPass _renderPass;
 			GraphicsPipelineDesc _pipelineDesc;
 			GraphicsDeviceWeakPtr _deviceRef;
+
+			// Pipeline state structures
+			VkPipelineVertexInputStateCreateInfo _vertexInputState;
+			VkPipelineInputAssemblyStateCreateInfo _inputAssemblyState;
+			VkPipelineRasterizationStateCreateInfo _rasterizationState;
+			VkPipelineMultisampleStateCreateInfo _multisampleState;
+			VkPipelineDepthStencilStateCreateInfo _depthStencilState;
+			VkPipelineColorBlendStateCreateInfo _colorBlendState;
+			VkPipelineDynamicStateCreateInfo _dynamicState;
+			VkPipelineViewportStateCreateInfo _viewportState;
+
+			// Supporting data
+			std::vector<VkVertexInputBindingDescription> _vertexBindings;
+			std::vector<VkVertexInputAttributeDescription> _vertexAttributes;
+			std::vector<VkPipelineColorBlendAttachmentState> _colorBlendAttachments;
+			std::vector<VkDynamicState> _dynamicStates;
+			std::vector<VkPipelineShaderStageCreateInfo> _shaderStages;
 		};
 	}
 }

@@ -22,8 +22,12 @@ namespace octoon
         bool
         VulkanSystem::open(bool enableValidationLayers) noexcept
         {
+            std::cout << "VulkanSystem::open called with enableValidationLayers=" << enableValidationLayers << std::endl;
             if (initialized_)
+            {
+                std::cout << "VulkanSystem already initialized, returning true" << std::endl;
                 return true;
+            }
 
             // 首先初始化Vulkan函数指针
             if (!initVkExtension())
@@ -35,6 +39,12 @@ namespace octoon
             enableValidationLayers_ = enableValidationLayers;
             validationLayers_ = getValidationLayers();
             requiredExtensions_ = getRequiredExtensions(enableValidationLayers_);
+
+            std::cout << "Required Vulkan extensions (" << requiredExtensions_.size() << "):" << std::endl;
+            for (const auto& ext : requiredExtensions_)
+            {
+                std::cout << "  - " << ext << std::endl;
+            }
 
             if (enableValidationLayers_ && !checkValidationLayerSupport())
             {

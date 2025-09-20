@@ -8,6 +8,8 @@
 #include "vk14_shader.h"
 #include "vk14_pipeline.h"
 #include "vk14_descriptor.h"
+#include "vk14_input_layout.h"
+#include "vk14_render_state.h"
 #include "vk14_system.h"
 #include "../Vulkan Common/vk_swapchain.h"
 #include <octoon/runtime/except.h>
@@ -122,7 +124,10 @@ namespace octoon
 
 		GraphicsInputLayoutPtr VK14Device::createInputLayout(const GraphicsInputLayoutDesc& desc) noexcept
 		{
-			// TODO: 实现VK14InputLayout
+			auto layout = std::make_shared<VK14InputLayout>();
+			layout->setDevice(this->downcast_pointer<GraphicsDevice>());
+			if (layout->setup(desc))
+				return layout;
 			return nullptr;
 		}
 
@@ -191,7 +196,10 @@ namespace octoon
 
 		std::shared_ptr<RenderState> VK14Device::createRenderState(const RenderStateDesc& desc) noexcept
 		{
-			// TODO: 实现VK14RenderState
+			auto renderState = std::make_shared<VK14RenderState>();
+			renderState->setDevice(this->downcast_pointer<GraphicsDevice>());
+			if (renderState->setup(desc))
+				return renderState;
 			return nullptr;
 		}
 
@@ -256,6 +264,11 @@ namespace octoon
 			return _device;
 		}
 
+		VkCommandPool VK14Device::getCommandPool() const noexcept
+		{
+			return _commandPool;
+		}
+
 		VkPhysicalDevice VK14Device::getPhysicalDevice() const noexcept
 		{
 			return _physicalDevice;
@@ -315,21 +328,37 @@ namespace octoon
 			// 使用第一个设备
 			_physicalDevice = devices[0];
 
+			// 打印物理设备信息
+			VkPhysicalDeviceProperties deviceProperties;
+			vkGetPhysicalDeviceProperties(_physicalDevice, &deviceProperties);
+			std::cout << "Selected physical device: " << deviceProperties.deviceName << std::endl;
+
 			// 查找队列族
 			uint32_t queueFamilyCount = 0;
 			vkGetPhysicalDeviceQueueFamilyProperties(_physicalDevice, &queueFamilyCount, nullptr);
 			std::vector<VkQueueFamilyProperties> queueFamilies(queueFamilyCount);
 			vkGetPhysicalDeviceQueueFamilyProperties(_physicalDevice, &queueFamilyCount, queueFamilies.data());
 
-			// 找到支持图形的队列族
-			bool foundGraphicsQueue = false;
+			std::cout << "Found " << queueFamilyCount << " queue families:" << std::endl;
 			for (uint32_t i = 0; i < queueFamilyCount; i++)
 			{
+				std::cout << "Queue family " << i << ": count=" << queueFamilies[i].queueCount
+					<< ", flags=0x" << std::hex << queueFamilies[i].queueFlags << std::dec << std::endl;
+			}
+
+			// 找到支持图形的队列族
+			bool foundGraphicsQueue = false;
+			std::cout << "Looking for VK_QUEUE_GRAPHICS_BIT (0x" << std::hex << VK_QUEUE_GRAPHICS_BIT << std::dec << ")" << std::endl;
+			for (uint32_t i = 0; i < queueFamilyCount; i++)
+			{
+				std::cout << "Checking queue family " << i << ": flags=0x" << std::hex << queueFamilies[i].queueFlags
+					<< ", AND result=0x" << (queueFamilies[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) << std::dec << std::endl;
 				if (queueFamilies[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
 				{
 					_graphicsQueueFamily = i;
 					_presentQueueFamily = i; // 临时假设同一个队列族
 					foundGraphicsQueue = true;
+					std::cout << "Found graphics queue family: " << i << std::endl;
 					break;
 				}
 			}
@@ -350,12 +379,24 @@ namespace octoon
 
 			VkPhysicalDeviceFeatures deviceFeatures = {};
 
+			// 启用设备扩展
+			std::vector<const char*> deviceExtensions = {
+				VK_KHR_SWAPCHAIN_EXTENSION_NAME
+			};
+
 			VkDeviceCreateInfo createInfo = {};
 			createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
 			createInfo.pQueueCreateInfos = &queueCreateInfo;
 			createInfo.queueCreateInfoCount = 1;
 			createInfo.pEnabledFeatures = &deviceFeatures;
-			createInfo.enabledExtensionCount = 0;
+			createInfo.enabledExtensionCount = static_cast<uint32_t>(deviceExtensions.size());
+			createInfo.ppEnabledExtensionNames = deviceExtensions.data();
+
+			std::cout << "Enabling device extensions:" << std::endl;
+			for (const auto& ext : deviceExtensions)
+			{
+				std::cout << "  - " << ext << std::endl;
+			}
 
 			if (vkCreateDevice(_physicalDevice, &createInfo, nullptr, &_device) != VK_SUCCESS)
 			{
@@ -388,7 +429,17 @@ namespace octoon
 
 		bool VK14Device::createCommandPool() noexcept
 		{
-			// TODO: 创建命令池
+			VkCommandPoolCreateInfo poolInfo = {};
+			poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+			poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+			poolInfo.queueFamilyIndex = _graphicsQueueFamily;
+
+			if (vkCreateCommandPool(_device, &poolInfo, nullptr, &_commandPool) != VK_SUCCESS)
+			{
+				std::cerr << "Failed to create command pool!" << std::endl;
+				return false;
+			}
+
 			return true;
 		}
 	}

@@ -1,1 +1,2 @@
 ADD_SUBDIRECTORY(unreal)
+ADD_SUBDIRECTORY(vulkan_test)

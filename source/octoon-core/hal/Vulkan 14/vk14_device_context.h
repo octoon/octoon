@@ -2,6 +2,7 @@
 #define OCTOON_VK14_DEVICE_CONTEXT_H_
 
 #include "../Vulkan Common/vk_device_context.h"
+#include "../Vulkan Common/vk_swapchain.h"
 
 namespace octoon
 {
@@ -67,6 +68,9 @@ namespace octoon
 			VkCommandBuffer getCommandBuffer() const noexcept override;
 			VkCommandPool getCommandPool() const noexcept override;
 
+			// 获取交换链
+			std::shared_ptr<VulkanSwapchain> getSwapchain() const noexcept;
+
 		protected:
 			bool beginCommandBuffer() noexcept override;
 			bool endCommandBuffer() noexcept override;
@@ -95,6 +99,7 @@ namespace octoon
 			GraphicsDataPtr _indexBuffer;
 			GraphicsFramebufferPtr _framebuffer;
 			GraphicsDeviceWeakPtr _deviceRef;
+			std::weak_ptr<VulkanSwapchain> _swapchain;
 		};
 	}
 }

@@ -47,6 +47,7 @@ namespace octoon
 			uint32_t getPresentQueueFamily() const noexcept override;
 
 			VkDevice getDevice() const noexcept;
+			VkCommandPool getCommandPool() const noexcept;
 
 		protected:
 			bool createLogicalDevice() noexcept override;

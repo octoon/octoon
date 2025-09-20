@@ -20,6 +20,9 @@ namespace octoon
 
 			const GraphicsInputLayoutDesc& getInputLayoutDesc() const noexcept override;
 
+			void setDevice(const GraphicsDevicePtr& device) noexcept;
+			GraphicsDevicePtr getDevice() const noexcept override;
+
 			const std::vector<VkVertexInputBindingDescription>& getVertexInputBindings() const noexcept;
 			const std::vector<VkVertexInputAttributeDescription>& getVertexInputAttributes() const noexcept;
 
@@ -29,6 +32,7 @@ namespace octoon
 
 		private:
 			GraphicsInputLayoutDesc _desc;
+			GraphicsDeviceWeakPtr _device;
 			std::vector<VkVertexInputBindingDescription> _vertexBindings;
 			std::vector<VkVertexInputAttributeDescription> _vertexAttributes;
 		};

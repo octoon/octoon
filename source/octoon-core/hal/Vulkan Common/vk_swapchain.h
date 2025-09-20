@@ -30,6 +30,19 @@ namespace octoon
             GraphicsDevicePtr getDevice() const noexcept override;
 
             VkSwapchainKHR getSwapchain() const noexcept;
+            VkSurfaceKHR getSurface() const noexcept;
+
+            // 图像获取和呈现
+            bool acquireNextImage(uint32_t& imageIndex) noexcept;
+            bool presentImage(uint32_t imageIndex) noexcept;
+
+            // 交换链重建
+            bool needsRecreation() const noexcept;
+            bool recreateSwapchain() noexcept;
+
+        private:
+            bool createSurface() noexcept;
+            void destroySurface() noexcept;
 
         private:
             VulkanSwapchain(const VulkanSwapchain&) noexcept = delete;
@@ -37,8 +50,10 @@ namespace octoon
 
         private:
             VkSwapchainKHR swapchain_;
+            VkSurfaceKHR surface_;
             GraphicsSwapchainDesc desc_;
             GraphicsDeviceWeakPtr device_;
+            bool needsRecreation_;
         };
     }
 }

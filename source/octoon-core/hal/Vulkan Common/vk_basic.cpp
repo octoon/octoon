@@ -17,6 +17,17 @@ PFN_vkGetDeviceQueue vkGetDeviceQueue = nullptr;
 PFN_vkDeviceWaitIdle vkDeviceWaitIdle = nullptr;
 PFN_vkCreateCommandPool vkCreateCommandPool = nullptr;
 PFN_vkDestroyCommandPool vkDestroyCommandPool = nullptr;
+PFN_vkAllocateCommandBuffers vkAllocateCommandBuffers = nullptr;
+PFN_vkFreeCommandBuffers vkFreeCommandBuffers = nullptr;
+PFN_vkBeginCommandBuffer vkBeginCommandBuffer = nullptr;
+PFN_vkEndCommandBuffer vkEndCommandBuffer = nullptr;
+PFN_vkQueueSubmit vkQueueSubmit = nullptr;
+PFN_vkQueueWaitIdle vkQueueWaitIdle = nullptr;
+PFN_vkCmdDraw vkCmdDraw = nullptr;
+PFN_vkCmdDrawIndexed vkCmdDrawIndexed = nullptr;
+PFN_vkCmdBindPipeline vkCmdBindPipeline = nullptr;
+PFN_vkCmdSetViewport vkCmdSetViewport = nullptr;
+PFN_vkCmdSetScissor vkCmdSetScissor = nullptr;
 PFN_vkCreateGraphicsPipelines vkCreateGraphicsPipelines = nullptr;
 PFN_vkDestroyPipeline vkDestroyPipeline = nullptr;
 PFN_vkCreatePipelineLayout vkCreatePipelineLayout = nullptr;
@@ -25,6 +36,18 @@ PFN_vkEnumerateInstanceLayerProperties vkEnumerateInstanceLayerProperties = null
 PFN_vkCreateSwapchainKHR vkCreateSwapchainKHR = nullptr;
 PFN_vkDestroySwapchainKHR vkDestroySwapchainKHR = nullptr;
 PFN_vkGetSwapchainImagesKHR vkGetSwapchainImagesKHR = nullptr;
+PFN_vkAcquireNextImageKHR vkAcquireNextImageKHR = nullptr;
+PFN_vkQueuePresentKHR vkQueuePresentKHR = nullptr;
+
+// Surface extension functions
+PFN_vkDestroySurfaceKHR vkDestroySurfaceKHR = nullptr;
+PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR vkGetPhysicalDeviceSurfaceCapabilitiesKHR = nullptr;
+PFN_vkGetPhysicalDeviceSurfaceFormatsKHR vkGetPhysicalDeviceSurfaceFormatsKHR = nullptr;
+PFN_vkGetPhysicalDeviceSurfacePresentModesKHR vkGetPhysicalDeviceSurfacePresentModesKHR = nullptr;
+
+#ifdef VK_USE_PLATFORM_WIN32_KHR
+PFN_vkCreateWin32SurfaceKHR vkCreateWin32SurfaceKHR = nullptr;
+#endif
 PFN_vkCreateSampler vkCreateSampler = nullptr;
 PFN_vkDestroySampler vkDestroySampler = nullptr;
 PFN_vkCreateShaderModule vkCreateShaderModule = nullptr;
@@ -125,6 +148,19 @@ namespace octoon
             vkCreateSwapchainKHR = (PFN_vkCreateSwapchainKHR)vkGetInstanceProcAddr(instance, "vkCreateSwapchainKHR");
             vkDestroySwapchainKHR = (PFN_vkDestroySwapchainKHR)vkGetInstanceProcAddr(instance, "vkDestroySwapchainKHR");
             vkGetSwapchainImagesKHR = (PFN_vkGetSwapchainImagesKHR)vkGetInstanceProcAddr(instance, "vkGetSwapchainImagesKHR");
+            vkAcquireNextImageKHR = (PFN_vkAcquireNextImageKHR)vkGetInstanceProcAddr(instance, "vkAcquireNextImageKHR");
+            vkQueuePresentKHR = (PFN_vkQueuePresentKHR)vkGetInstanceProcAddr(instance, "vkQueuePresentKHR");
+
+            // Surface扩展函数
+            vkDestroySurfaceKHR = (PFN_vkDestroySurfaceKHR)vkGetInstanceProcAddr(instance, "vkDestroySurfaceKHR");
+            vkGetPhysicalDeviceSurfaceCapabilitiesKHR = (PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR)vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSurfaceCapabilitiesKHR");
+            vkGetPhysicalDeviceSurfaceFormatsKHR = (PFN_vkGetPhysicalDeviceSurfaceFormatsKHR)vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSurfaceFormatsKHR");
+            vkGetPhysicalDeviceSurfacePresentModesKHR = (PFN_vkGetPhysicalDeviceSurfacePresentModesKHR)vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSurfacePresentModesKHR");
+
+#ifdef VK_USE_PLATFORM_WIN32_KHR
+            vkCreateWin32SurfaceKHR = (PFN_vkCreateWin32SurfaceKHR)vkGetInstanceProcAddr(instance, "vkCreateWin32SurfaceKHR");
+            std::cout << "Loading vkCreateWin32SurfaceKHR: " << (vkCreateWin32SurfaceKHR ? "SUCCESS" : "FAILED") << std::endl;
+#endif
 
             // 调试扩展函数
             vkCreateDebugUtilsMessengerEXT = (PFN_vkCreateDebugUtilsMessengerEXT)vkGetInstanceProcAddr(instance, "vkCreateDebugUtilsMessengerEXT");
@@ -144,6 +180,17 @@ namespace octoon
             vkDeviceWaitIdle = (PFN_vkDeviceWaitIdle)vkGetDeviceProcAddr(device, "vkDeviceWaitIdle");
             vkCreateCommandPool = (PFN_vkCreateCommandPool)vkGetDeviceProcAddr(device, "vkCreateCommandPool");
             vkDestroyCommandPool = (PFN_vkDestroyCommandPool)vkGetDeviceProcAddr(device, "vkDestroyCommandPool");
+            vkAllocateCommandBuffers = (PFN_vkAllocateCommandBuffers)vkGetDeviceProcAddr(device, "vkAllocateCommandBuffers");
+            vkFreeCommandBuffers = (PFN_vkFreeCommandBuffers)vkGetDeviceProcAddr(device, "vkFreeCommandBuffers");
+            vkBeginCommandBuffer = (PFN_vkBeginCommandBuffer)vkGetDeviceProcAddr(device, "vkBeginCommandBuffer");
+            vkEndCommandBuffer = (PFN_vkEndCommandBuffer)vkGetDeviceProcAddr(device, "vkEndCommandBuffer");
+            vkQueueSubmit = (PFN_vkQueueSubmit)vkGetDeviceProcAddr(device, "vkQueueSubmit");
+            vkQueueWaitIdle = (PFN_vkQueueWaitIdle)vkGetDeviceProcAddr(device, "vkQueueWaitIdle");
+            vkCmdDraw = (PFN_vkCmdDraw)vkGetDeviceProcAddr(device, "vkCmdDraw");
+            vkCmdDrawIndexed = (PFN_vkCmdDrawIndexed)vkGetDeviceProcAddr(device, "vkCmdDrawIndexed");
+            vkCmdBindPipeline = (PFN_vkCmdBindPipeline)vkGetDeviceProcAddr(device, "vkCmdBindPipeline");
+            vkCmdSetViewport = (PFN_vkCmdSetViewport)vkGetDeviceProcAddr(device, "vkCmdSetViewport");
+            vkCmdSetScissor = (PFN_vkCmdSetScissor)vkGetDeviceProcAddr(device, "vkCmdSetScissor");
             vkCreateGraphicsPipelines = (PFN_vkCreateGraphicsPipelines)vkGetDeviceProcAddr(device, "vkCreateGraphicsPipelines");
             vkDestroyPipeline = (PFN_vkDestroyPipeline)vkGetDeviceProcAddr(device, "vkDestroyPipeline");
             vkCreatePipelineLayout = (PFN_vkCreatePipelineLayout)vkGetDeviceProcAddr(device, "vkCreatePipelineLayout");
@@ -171,13 +218,23 @@ namespace octoon
         VulkanHelper::getRequiredExtensions(bool enableValidationLayers) noexcept
         {
             std::vector<const char*> extensions;
+            std::cout << "VulkanHelper::getRequiredExtensions called" << std::endl;
 
+#ifdef VK_USE_PLATFORM_WIN32_KHR
+            // Windows平台需要这些扩展
+            std::cout << "Adding Win32 surface extensions" << std::endl;
+            extensions.push_back(VK_KHR_SURFACE_EXTENSION_NAME);
+            extensions.push_back(VK_KHR_WIN32_SURFACE_EXTENSION_NAME);
+#else
+            // 其他平台使用GLFW
+            std::cout << "Using GLFW extensions" << std::endl;
             unsigned int glfwExtensionCount = 0;
             const char** glfwExtensions;
             glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
 
             for (unsigned int i = 0; i < glfwExtensionCount; i++)
                 extensions.push_back(glfwExtensions[i]);
+#endif
 
             if (enableValidationLayers)
                 extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
