@@ -28,3 +28,6 @@ deactivate_conan*.bat
 /CMakeUserPresets.json
 /repo/
 .aider*
+
+
+/UnrealEngine/
