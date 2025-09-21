@@ -28,6 +28,8 @@ namespace octoon
 			void setDevice(const GraphicsDevicePtr& device) noexcept;
 			GraphicsDevicePtr getDevice() const noexcept override;
 
+			bool compileGLSLToSPIRV(const std::vector<uint8_t>& glslCode, uint32_t stage, std::vector<uint8_t>& spirvCode) noexcept;
+
 		private:
 			VK14Shader(const VK14Shader&) = delete;
 			VK14Shader& operator=(const VK14Shader&) = delete;

@@ -75,6 +75,8 @@ namespace octoon
 			bool beginCommandBuffer() noexcept override;
 			bool endCommandBuffer() noexcept override;
 			bool submitCommandBuffer() noexcept override;
+			bool beginRenderPass() noexcept;
+			bool endRenderPass() noexcept;
 
 		private:
 			friend class VK14Device;
@@ -100,6 +102,7 @@ namespace octoon
 			GraphicsFramebufferPtr _framebuffer;
 			GraphicsDeviceWeakPtr _deviceRef;
 			std::weak_ptr<VulkanSwapchain> _swapchain;
+			uint32_t _currentImageIndex;
 		};
 	}
 }

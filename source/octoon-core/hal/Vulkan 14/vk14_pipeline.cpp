@@ -27,7 +27,6 @@ namespace octoon
 
         bool VK14Pipeline::setup(const GraphicsPipelineDesc& desc) noexcept
         {
-            std::cout << "VK14Pipeline::setup called" << std::endl;
             _pipelineDesc = desc;
 
             auto device = _deviceRef.lock();
@@ -45,79 +44,38 @@ namespace octoon
             }
 
             _device = vk14Device->getDevice();
-            std::cout << "Device obtained successfully" << std::endl;
 
-            std::cout << "Setting up pipeline layout..." << std::endl;
             if (!this->setupPipelineLayout())
-            {
-                std::cerr << "Failed to setup pipeline layout" << std::endl;
                 return false;
-            }
 
-            std::cout << "Setting up vertex input state..." << std::endl;
             if (!this->setupVertexInputState())
-            {
-                std::cerr << "Failed to setup vertex input state" << std::endl;
                 return false;
-            }
 
-            std::cout << "Setting up input assembly state..." << std::endl;
             if (!this->setupInputAssemblyState())
-            {
-                std::cerr << "Failed to setup input assembly state" << std::endl;
                 return false;
-            }
 
-            std::cout << "Setting up rasterization state..." << std::endl;
             if (!this->setupRasterizationState())
-            {
-                std::cerr << "Failed to setup rasterization state" << std::endl;
                 return false;
-            }
 
-            std::cout << "Setting up multisample state..." << std::endl;
             if (!this->setupMultisampleState())
-            {
-                std::cerr << "Failed to setup multisample state" << std::endl;
                 return false;
-            }
 
-            std::cout << "Setting up depth stencil state..." << std::endl;
             if (!this->setupDepthStencilState())
-            {
-                std::cerr << "Failed to setup depth stencil state" << std::endl;
                 return false;
-            }
 
-            std::cout << "Setting up color blend state..." << std::endl;
             if (!this->setupColorBlendState())
-            {
-                std::cerr << "Failed to setup color blend state" << std::endl;
                 return false;
-            }
 
-            std::cout << "Setting up dynamic state..." << std::endl;
             if (!this->setupDynamicState())
-            {
-                std::cerr << "Failed to setup dynamic state" << std::endl;
                 return false;
-            }
 
             // 设置着色器阶段
-            std::cout << "Setting up shader stages..." << std::endl;
             if (!this->setupShaderStages())
-            {
-                std::cerr << "Failed to setup shader stages" << std::endl;
                 return false;
-            }
 
             // 设置视口状态
-            std::cout << "Setting up viewport state..." << std::endl;
             if (!this->setupViewportState())
-            {
-                std::cerr << "Failed to setup viewport state" << std::endl;
                 return false;
-            }
 
             // 创建简单的renderpass用于三角形渲染
             if (!this->createSimpleRenderPass())
@@ -179,6 +137,11 @@ namespace octoon
         VkPipelineLayout VK14Pipeline::getPipelineLayout() const noexcept
         {
             return _pipelineLayout;
+        }
+
+        VkRenderPass VK14Pipeline::getRenderPass() const noexcept
+        {
+            return _renderPass;
         }
 
         bool VK14Pipeline::setupVertexInputState() noexcept
@@ -324,28 +287,16 @@ namespace octoon
         {
             auto program = _pipelineDesc.getProgram();
             if (!program)
-            {
-                std::cerr << "Program is null in pipeline desc!" << std::endl;
                 return false;
-            }
-            std::cout << "Program obtained from pipeline desc" << std::endl;
 
             auto vk14Program = program->downcast_pointer<VK14Program>();
             if (!vk14Program)
-            {
-                std::cerr << "Failed to downcast program to VK14Program!" << std::endl;
                 return false;
-            }
-            std::cout << "Successfully downcast to VK14Program" << std::endl;
 
             const auto& shaders = vk14Program->getShaders();
-            std::cout << "Found " << shaders.size() << " shaders in program" << std::endl;
 
             if (shaders.empty())
-            {
-                std::cerr << "No shaders found in program!" << std::endl;
                 return false;
-            }
 
             _shaderStages.clear();
             _shaderStages.reserve(shaders.size());
@@ -421,7 +372,6 @@ namespace octoon
                 return false;
             }
 
-            std::cout << "Simple render pass created successfully" << std::endl;
             return true;
         }
     }

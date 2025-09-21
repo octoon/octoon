@@ -56,6 +56,14 @@ PFN_vkCreateRenderPass vkCreateRenderPass = nullptr;
 PFN_vkDestroyRenderPass vkDestroyRenderPass = nullptr;
 PFN_vkCreateFramebuffer vkCreateFramebuffer = nullptr;
 PFN_vkDestroyFramebuffer vkDestroyFramebuffer = nullptr;
+PFN_vkCreateImageView vkCreateImageView = nullptr;
+PFN_vkDestroyImageView vkDestroyImageView = nullptr;
+PFN_vkCmdBeginRenderPass vkCmdBeginRenderPass = nullptr;
+PFN_vkCmdEndRenderPass vkCmdEndRenderPass = nullptr;
+
+// Synchronization function pointers
+PFN_vkCreateSemaphore vkCreateSemaphore = nullptr;
+PFN_vkDestroySemaphore vkDestroySemaphore = nullptr;
 
 // Descriptor set function pointers
 PFN_vkCreateDescriptorSetLayout vkCreateDescriptorSetLayout = nullptr;
@@ -203,6 +211,10 @@ namespace octoon
             vkDestroyRenderPass = (PFN_vkDestroyRenderPass)vkGetDeviceProcAddr(device, "vkDestroyRenderPass");
             vkCreateFramebuffer = (PFN_vkCreateFramebuffer)vkGetDeviceProcAddr(device, "vkCreateFramebuffer");
             vkDestroyFramebuffer = (PFN_vkDestroyFramebuffer)vkGetDeviceProcAddr(device, "vkDestroyFramebuffer");
+            vkCreateImageView = (PFN_vkCreateImageView)vkGetDeviceProcAddr(device, "vkCreateImageView");
+            vkDestroyImageView = (PFN_vkDestroyImageView)vkGetDeviceProcAddr(device, "vkDestroyImageView");
+            vkCmdBeginRenderPass = (PFN_vkCmdBeginRenderPass)vkGetDeviceProcAddr(device, "vkCmdBeginRenderPass");
+            vkCmdEndRenderPass = (PFN_vkCmdEndRenderPass)vkGetDeviceProcAddr(device, "vkCmdEndRenderPass");
 
             // Load descriptor set functions
             vkCreateDescriptorSetLayout = (PFN_vkCreateDescriptorSetLayout)vkGetDeviceProcAddr(device, "vkCreateDescriptorSetLayout");
@@ -212,6 +224,10 @@ namespace octoon
             vkAllocateDescriptorSets = (PFN_vkAllocateDescriptorSets)vkGetDeviceProcAddr(device, "vkAllocateDescriptorSets");
             vkFreeDescriptorSets = (PFN_vkFreeDescriptorSets)vkGetDeviceProcAddr(device, "vkFreeDescriptorSets");
             vkUpdateDescriptorSets = (PFN_vkUpdateDescriptorSets)vkGetDeviceProcAddr(device, "vkUpdateDescriptorSets");
+
+            // Load synchronization functions
+            vkCreateSemaphore = (PFN_vkCreateSemaphore)vkGetDeviceProcAddr(device, "vkCreateSemaphore");
+            vkDestroySemaphore = (PFN_vkDestroySemaphore)vkGetDeviceProcAddr(device, "vkDestroySemaphore");
         }
 
         std::vector<const char*>

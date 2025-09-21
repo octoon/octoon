@@ -76,7 +76,6 @@ bool CreateTestWindow(HWND& hwnd, HINSTANCE& hInstance, const std::string& title
 
 int main()
 {
-    std::cout << "Starting Vulkan Triangle Test..." << std::endl;
 
     const int WINDOW_WIDTH = 800;
     const int WINDOW_HEIGHT = 600;
@@ -105,8 +104,6 @@ int main()
         return -1;
     }
 
-    std::cout << "Vulkan Triangle Test initialized successfully!" << std::endl;
-    std::cout << "Starting render loop..." << std::endl;
 
     // 主循环
     MSG msg = {};
@@ -140,7 +137,6 @@ int main()
 
             if (elapsed.count() >= 1)
             {
-                std::cout << "FPS: " << frameCount << std::endl;
                 frameCount = 0;
                 lastTime = currentTime;
             }
@@ -150,14 +146,12 @@ int main()
         }
     }
 
-    std::cout << "Shutting down..." << std::endl;
 
     // 清理
     test.cleanup();
     DestroyWindow(hwnd);
     UnregisterClass("VulkanTestWindow", hInstance);
 
-    std::cout << "Vulkan Triangle Test completed successfully!" << std::endl;
     return 0;
 }
 

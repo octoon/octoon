@@ -71,6 +71,14 @@ extern PFN_vkCreateRenderPass vkCreateRenderPass;
 extern PFN_vkDestroyRenderPass vkDestroyRenderPass;
 extern PFN_vkCreateFramebuffer vkCreateFramebuffer;
 extern PFN_vkDestroyFramebuffer vkDestroyFramebuffer;
+extern PFN_vkCreateImageView vkCreateImageView;
+extern PFN_vkDestroyImageView vkDestroyImageView;
+extern PFN_vkCmdBeginRenderPass vkCmdBeginRenderPass;
+extern PFN_vkCmdEndRenderPass vkCmdEndRenderPass;
+
+// Synchronization function pointers
+extern PFN_vkCreateSemaphore vkCreateSemaphore;
+extern PFN_vkDestroySemaphore vkDestroySemaphore;
 
 // Descriptor set function pointers
 extern PFN_vkCreateDescriptorSetLayout vkCreateDescriptorSetLayout;

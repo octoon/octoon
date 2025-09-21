@@ -16,6 +16,7 @@ namespace octoon
 			_stencilCompareMask[0] = _stencilCompareMask[1] = 0;
 			_stencilReference[0] = _stencilReference[1] = 0;
 			_stencilWriteMask[0] = _stencilWriteMask[1] = 0;
+			_currentImageIndex = 0;
 		}
 
 		VK14DeviceContext::~VK14DeviceContext() noexcept
@@ -89,11 +90,17 @@ namespace octoon
 		{
 			// 开始命令缓冲区记录
 			this->beginCommandBuffer();
+
+			// 开始渲染通道
+			this->beginRenderPass();
 		}
 
 		void
 		VK14DeviceContext::renderEnd() noexcept
 		{
+			// 结束渲染通道
+			this->endRenderPass();
+
 			// 结束命令缓冲区记录并提交
 			this->endCommandBuffer();
 			this->submitCommandBuffer();
@@ -308,10 +315,24 @@ namespace octoon
 			if (!vk14Device)
 				return false;
 
+			auto swapchain = getSwapchain();
+			if (!swapchain)
+				return false;
+
+			// 设置同步信号量
+			VkSemaphore waitSemaphores[] = {swapchain->getImageAvailableSemaphore()};
+			VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
+			VkSemaphore signalSemaphores[] = {swapchain->getRenderFinishedSemaphore()};
+
 			VkSubmitInfo submitInfo = {};
 			submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+			submitInfo.waitSemaphoreCount = 1;
+			submitInfo.pWaitSemaphores = waitSemaphores;
+			submitInfo.pWaitDstStageMask = waitStages;
 			submitInfo.commandBufferCount = 1;
 			submitInfo.pCommandBuffers = &_commandBuffer;
+			submitInfo.signalSemaphoreCount = 1;
+			submitInfo.pSignalSemaphores = signalSemaphores;
 
 			VkQueue graphicsQueue = vk14Device->getGraphicsQueue();
 			if (vkQueueSubmit(graphicsQueue, 1, &submitInfo, VK_NULL_HANDLE) != VK_SUCCESS)
@@ -320,8 +341,16 @@ namespace octoon
 				return false;
 			}
 
-			// 等待队列空闲 - 在实际应用中应该使用栅栏
-			vkQueueWaitIdle(graphicsQueue);
+			// 呈现图像
+			if (!swapchain->presentImage(_currentImageIndex))
+			{
+				std::cerr << "Failed to present image!" << std::endl;
+				return false;
+			}
+
+			// 等待呈现队列空闲
+			VkQueue presentQueue = vk14Device->getPresentQueue();
+			vkQueueWaitIdle(presentQueue);
 
 			return true;
 		}
@@ -342,6 +371,71 @@ namespace octoon
 		VK14DeviceContext::getSwapchain() const noexcept
 		{
 			return _swapchain.lock();
+		}
+
+		bool
+		VK14DeviceContext::beginRenderPass() noexcept
+		{
+			if (_commandBuffer == VK_NULL_HANDLE)
+				return false;
+
+			// 获取当前管线的渲染通道
+			if (!_pipeline)
+				return false;
+
+			auto vk14Pipeline = _pipeline->downcast_pointer<VK14Pipeline>();
+			if (!vk14Pipeline)
+				return false;
+
+			VkRenderPass renderPass = vk14Pipeline->getRenderPass();
+			if (renderPass == VK_NULL_HANDLE)
+				return false;
+
+			// 获取交换链
+			auto swapchain = getSwapchain();
+			if (!swapchain)
+				return false;
+
+			// 确保交换链有framebuffers
+			if (swapchain->getImageCount() == 0) {
+				if (!swapchain->createFramebuffers(renderPass))
+					return false;
+			}
+
+			// 获取下一个图像索引
+			if (!swapchain->acquireNextImage(_currentImageIndex))
+				return false;
+
+			VkFramebuffer framebuffer = swapchain->getFramebuffer(_currentImageIndex);
+			if (framebuffer == VK_NULL_HANDLE)
+				return false;
+
+			// 开始渲染通道
+			VkRenderPassBeginInfo renderPassInfo = {};
+			renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+			renderPassInfo.renderPass = renderPass;
+			renderPassInfo.framebuffer = framebuffer;
+			renderPassInfo.renderArea.offset = {0, 0};
+			renderPassInfo.renderArea.extent = swapchain->getImageExtent();
+
+			VkClearValue clearColor = {{{0.0f, 0.2f, 0.4f, 1.0f}}}; // 深蓝色背景
+			renderPassInfo.clearValueCount = 1;
+			renderPassInfo.pClearValues = &clearColor;
+
+			vkCmdBeginRenderPass(_commandBuffer, &renderPassInfo, VK_SUBPASS_CONTENTS_INLINE);
+
+			return true;
+		}
+
+		bool
+		VK14DeviceContext::endRenderPass() noexcept
+		{
+			if (_commandBuffer == VK_NULL_HANDLE)
+				return false;
+
+			vkCmdEndRenderPass(_commandBuffer);
+
+			return true;
 		}
 	}
 }

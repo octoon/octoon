@@ -20,7 +20,6 @@ bool VulkanTriangleTest::initialize(void* windowHandle, uint32_t width, uint32_t
     width_ = width;
     height_ = height;
 
-    std::cout << "Initializing Vulkan Triangle Test..." << std::endl;
 
     if (!createDevice())
     {
@@ -67,7 +66,6 @@ bool VulkanTriangleTest::initialize(void* windowHandle, uint32_t width, uint32_t
     setupVertexData();
 
     initialized_ = true;
-    std::cout << "Vulkan Triangle Test initialized successfully!" << std::endl;
     return true;
 }
 
@@ -86,7 +84,6 @@ void VulkanTriangleTest::cleanup()
         device_.reset();
 
         initialized_ = false;
-        std::cout << "Vulkan Triangle Test cleaned up." << std::endl;
     }
 }
 
@@ -151,7 +148,6 @@ bool VulkanTriangleTest::createDevice()
             return false;
         }
 
-        std::cout << "Vulkan device created successfully." << std::endl;
         return true;
     }
     catch (const std::exception& e)
@@ -181,7 +177,6 @@ bool VulkanTriangleTest::createSwapchain(void* windowHandle, uint32_t width, uin
             return false;
         }
 
-        std::cout << "Swapchain created successfully." << std::endl;
         return true;
     }
     catch (const std::exception& e)
@@ -198,6 +193,7 @@ bool VulkanTriangleTest::createShaders()
         // 简单的顶点着色器（GLSL，需要编译为SPIR-V）
         std::string vertexShaderSource = R"(
             #version 450
+            #extension GL_ARB_separate_shader_objects : enable
 
             vec2 positions[3] = vec2[](
                 vec2(0.0, -0.5),
@@ -222,6 +218,7 @@ bool VulkanTriangleTest::createShaders()
         // 简单的片段着色器
         std::string fragmentShaderSource = R"(
             #version 450
+            #extension GL_ARB_separate_shader_objects : enable
 
             layout(location = 0) in vec3 fragColor;
             layout(location = 0) out vec4 outColor;
@@ -269,7 +266,6 @@ bool VulkanTriangleTest::createShaders()
             return false;
         }
 
-        std::cout << "Shaders created successfully." << std::endl;
         return true;
     }
     catch (const std::exception& e)
@@ -295,7 +291,6 @@ bool VulkanTriangleTest::createInputLayout()
             return false;
         }
 
-        std::cout << "Input layout created successfully." << std::endl;
         return true;
     }
     catch (const std::exception& e)
@@ -324,7 +319,6 @@ bool VulkanTriangleTest::createRenderState()
             return false;
         }
 
-        std::cout << "Render state created successfully." << std::endl;
         return true;
     }
     catch (const std::exception& e)
@@ -350,7 +344,6 @@ bool VulkanTriangleTest::createPipeline()
             return false;
         }
 
-        std::cout << "Pipeline created successfully." << std::endl;
         return true;
     }
     catch (const std::exception& e)
@@ -374,7 +367,6 @@ bool VulkanTriangleTest::createRenderContext()
             return false;
         }
 
-        std::cout << "Render context created successfully." << std::endl;
         return true;
     }
     catch (const std::exception& e)
@@ -388,5 +380,4 @@ void VulkanTriangleTest::setupVertexData()
 {
     // 对于这个简单测试，顶点数据在着色器中硬编码
     // 不需要创建顶点缓冲区
-    std::cout << "Vertex data setup (hardcoded in shader)." << std::endl;
 }

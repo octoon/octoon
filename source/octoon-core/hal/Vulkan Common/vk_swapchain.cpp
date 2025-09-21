@@ -18,7 +18,11 @@ namespace octoon
         VulkanSwapchain::VulkanSwapchain() noexcept
             : swapchain_(VK_NULL_HANDLE)
             , surface_(VK_NULL_HANDLE)
+            , imageAvailableSemaphore_(VK_NULL_HANDLE)
+            , renderFinishedSemaphore_(VK_NULL_HANDLE)
             , needsRecreation_(false)
+            , imageFormat_(VK_FORMAT_UNDEFINED)
+            , imageExtent_{0, 0}
         {
         }
 
@@ -137,22 +141,92 @@ namespace octoon
                 return false;
             }
 
+            // 保存格式和大小信息
+            imageFormat_ = surfaceFormat.format;
+            imageExtent_ = extent;
+
+            // 获取交换链图像
+            uint32_t swapchainImageCount;
+            vkGetSwapchainImagesKHR(logicalDevice, swapchain_, &swapchainImageCount, nullptr);
+            swapchainImages_.resize(swapchainImageCount);
+            vkGetSwapchainImagesKHR(logicalDevice, swapchain_, &swapchainImageCount, swapchainImages_.data());
+
+            // 创建图像视图
+            swapchainImageViews_.resize(swapchainImages_.size());
+            for (size_t i = 0; i < swapchainImages_.size(); i++) {
+                VkImageViewCreateInfo viewInfo = {};
+                viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+                viewInfo.image = swapchainImages_[i];
+                viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+                viewInfo.format = imageFormat_;
+                viewInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+                viewInfo.subresourceRange.baseMipLevel = 0;
+                viewInfo.subresourceRange.levelCount = 1;
+                viewInfo.subresourceRange.baseArrayLayer = 0;
+                viewInfo.subresourceRange.layerCount = 1;
+
+                if (vkCreateImageView(logicalDevice, &viewInfo, nullptr, &swapchainImageViews_[i]) != VK_SUCCESS) {
+                    std::cerr << "Failed to create image view!" << std::endl;
+                    return false;
+                }
+            }
+
+            // 创建信号量用于同步
+            VkSemaphoreCreateInfo semaphoreInfo = {};
+            semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
+            if (vkCreateSemaphore(logicalDevice, &semaphoreInfo, nullptr, &imageAvailableSemaphore_) != VK_SUCCESS ||
+                vkCreateSemaphore(logicalDevice, &semaphoreInfo, nullptr, &renderFinishedSemaphore_) != VK_SUCCESS) {
+                std::cerr << "Failed to create semaphores!" << std::endl;
+                return false;
+            }
+
             return true;
         }
 
         void
         VulkanSwapchain::close() noexcept
         {
-            if (swapchain_)
+            auto device = device_.lock();
+            if (device)
             {
-                auto device = device_.lock();
-                if (device)
+                auto vk14Device = device->downcast_pointer<VK14Device>();
+                if (vk14Device)
                 {
-                    auto vk14Device = device->downcast_pointer<VK14Device>();
-                    if (vk14Device)
-                        vkDestroySwapchainKHR(vk14Device->getDevice(), swapchain_, nullptr);
+                    VkDevice logicalDevice = vk14Device->getDevice();
+
+                    // 等待设备完成所有操作
+                    vkDeviceWaitIdle(logicalDevice);
+
+                    // 清理framebuffers
+                    destroyFramebuffers();
+
+                    // 清理图像视图
+                    for (auto& imageView : swapchainImageViews_) {
+                        vkDestroyImageView(logicalDevice, imageView, nullptr);
+                    }
+                    swapchainImageViews_.clear();
+                    swapchainImages_.clear();
+
+                    // 清理信号量
+                    if (imageAvailableSemaphore_ != VK_NULL_HANDLE)
+                    {
+                        vkDestroySemaphore(logicalDevice, imageAvailableSemaphore_, nullptr);
+                        imageAvailableSemaphore_ = VK_NULL_HANDLE;
+                    }
+                    if (renderFinishedSemaphore_ != VK_NULL_HANDLE)
+                    {
+                        vkDestroySemaphore(logicalDevice, renderFinishedSemaphore_, nullptr);
+                        renderFinishedSemaphore_ = VK_NULL_HANDLE;
+                    }
+
+                    // 清理交换链
+                    if (swapchain_ != VK_NULL_HANDLE)
+                    {
+                        vkDestroySwapchainKHR(logicalDevice, swapchain_, nullptr);
+                        swapchain_ = VK_NULL_HANDLE;
+                    }
                 }
-                swapchain_ = VK_NULL_HANDLE;
             }
 
             destroySurface();
@@ -212,6 +286,18 @@ namespace octoon
         VulkanSwapchain::getSurface() const noexcept
         {
             return surface_;
+        }
+
+        VkSemaphore
+        VulkanSwapchain::getImageAvailableSemaphore() const noexcept
+        {
+            return imageAvailableSemaphore_;
+        }
+
+        VkSemaphore
+        VulkanSwapchain::getRenderFinishedSemaphore() const noexcept
+        {
+            return renderFinishedSemaphore_;
         }
 
         bool
@@ -300,7 +386,7 @@ namespace octoon
                 vk14Device->getDevice(),
                 swapchain_,
                 UINT64_MAX,  // 无限超时
-                VK_NULL_HANDLE,  // 信号量
+                imageAvailableSemaphore_,  // 图像可用信号量
                 VK_NULL_HANDLE,  // 栅栏
                 &imageIndex
             );
@@ -338,10 +424,12 @@ namespace octoon
             if (!vk14Device)
                 return false;
 
+            VkSemaphore waitSemaphores[] = {renderFinishedSemaphore_};
+
             VkPresentInfoKHR presentInfo = {};
             presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
-            presentInfo.waitSemaphoreCount = 0;
-            presentInfo.pWaitSemaphores = nullptr;
+            presentInfo.waitSemaphoreCount = 1;
+            presentInfo.pWaitSemaphores = waitSemaphores;
             presentInfo.swapchainCount = 1;
             presentInfo.pSwapchains = &swapchain_;
             presentInfo.pImageIndices = &imageIndex;
@@ -407,6 +495,94 @@ namespace octoon
             }
 
             return result;
+        }
+
+        bool
+        VulkanSwapchain::createFramebuffers(VkRenderPass renderPass) noexcept
+        {
+            if (renderPass == VK_NULL_HANDLE || swapchainImageViews_.empty())
+                return false;
+
+            auto device = device_.lock();
+            if (!device)
+                return false;
+
+            auto vk14Device = device->downcast_pointer<VK14Device>();
+            if (!vk14Device)
+                return false;
+
+            VkDevice logicalDevice = vk14Device->getDevice();
+
+            // 清理之前的framebuffers
+            destroyFramebuffers();
+
+            framebuffers_.resize(swapchainImageViews_.size());
+
+            for (size_t i = 0; i < swapchainImageViews_.size(); i++) {
+                VkImageView attachments[] = {
+                    swapchainImageViews_[i]
+                };
+
+                VkFramebufferCreateInfo framebufferInfo = {};
+                framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+                framebufferInfo.renderPass = renderPass;
+                framebufferInfo.attachmentCount = 1;
+                framebufferInfo.pAttachments = attachments;
+                framebufferInfo.width = imageExtent_.width;
+                framebufferInfo.height = imageExtent_.height;
+                framebufferInfo.layers = 1;
+
+                if (vkCreateFramebuffer(logicalDevice, &framebufferInfo, nullptr, &framebuffers_[i]) != VK_SUCCESS) {
+                    std::cerr << "Failed to create framebuffer!" << std::endl;
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        void
+        VulkanSwapchain::destroyFramebuffers() noexcept
+        {
+            auto device = device_.lock();
+            if (device)
+            {
+                auto vk14Device = device->downcast_pointer<VK14Device>();
+                if (vk14Device)
+                {
+                    VkDevice logicalDevice = vk14Device->getDevice();
+                    for (auto& framebuffer : framebuffers_) {
+                        vkDestroyFramebuffer(logicalDevice, framebuffer, nullptr);
+                    }
+                }
+            }
+            framebuffers_.clear();
+        }
+
+        VkFramebuffer
+        VulkanSwapchain::getFramebuffer(uint32_t imageIndex) const noexcept
+        {
+            if (imageIndex >= framebuffers_.size())
+                return VK_NULL_HANDLE;
+            return framebuffers_[imageIndex];
+        }
+
+        uint32_t
+        VulkanSwapchain::getImageCount() const noexcept
+        {
+            return static_cast<uint32_t>(swapchainImages_.size());
+        }
+
+        VkFormat
+        VulkanSwapchain::getImageFormat() const noexcept
+        {
+            return imageFormat_;
+        }
+
+        VkExtent2D
+        VulkanSwapchain::getImageExtent() const noexcept
+        {
+            return imageExtent_;
         }
     }
 }

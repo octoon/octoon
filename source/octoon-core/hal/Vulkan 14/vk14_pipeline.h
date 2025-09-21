@@ -22,6 +22,7 @@ namespace octoon
 
 			VkPipeline getPipeline() const noexcept;
 			VkPipelineLayout getPipelineLayout() const noexcept;
+			VkRenderPass getRenderPass() const noexcept;
 
 		private:
 			friend class VK14Device;

@@ -296,6 +296,10 @@ namespace octoon
 
 		bool VK14Device::createLogicalDevice() noexcept
 		{
+			static int callCount = 0;
+			callCount++;
+			std::cout << "=== createLogicalDevice called " << callCount << " times ===" << std::endl;
+
 			// 临时实现：获取第一个可用的物理设备并创建逻辑设备
 			auto system = VulkanSystem::instance();
 			if (!system || !system->isInitialized())
@@ -359,9 +363,12 @@ namespace octoon
 					_presentQueueFamily = i; // 临时假设同一个队列族
 					foundGraphicsQueue = true;
 					std::cout << "Found graphics queue family: " << i << std::endl;
+					std::cout << "Setting foundGraphicsQueue to true" << std::endl;
 					break;
 				}
 			}
+
+			std::cout << "After loop: foundGraphicsQueue = " << (foundGraphicsQueue ? "true" : "false") << std::endl;
 
 			if (!foundGraphicsQueue)
 			{
